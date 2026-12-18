@@ -1,0 +1,23 @@
+add_library(sasd-session STATIC src/sessions.cpp)
+target_include_directories(sasd-session PUBLIC include)
+target_link_libraries(sasd-session PUBLIC sasd-terminal-core sasd-transport-core)
+target_compile_features(sasd-session PUBLIC cxx_std_20)
+
+# Only the sample and integration test select the concrete memory transport.
+add_executable(ute-session-example examples/main.cpp)
+target_link_libraries(ute-session-example PRIVATE sasd-session sasd-transport-memory)
+set(session_targets sasd-session ute-session-example)
+if(BUILD_TESTING)
+    add_executable(ute-session-tests tests/session_test.cpp)
+    target_link_libraries(ute-session-tests PRIVATE sasd-session)
+    add_executable(ute-session-memory-tests tests/session_memory_test.cpp)
+    target_link_libraries(ute-session-memory-tests PRIVATE sasd-session sasd-transport-memory)
+    list(APPEND session_targets ute-session-tests ute-session-memory-tests)
+    add_test(NAME session.contract COMMAND ute-session-tests)
+    add_test(NAME session.memory COMMAND ute-session-memory-tests)
+    add_test(NAME session.example COMMAND ute-session-example)
+endif()
+foreach(target IN LISTS session_targets)
+    target_compile_options(${target} PRIVATE
+        $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic;-Wconversion;-Wsign-conversion>)
+endforeach()

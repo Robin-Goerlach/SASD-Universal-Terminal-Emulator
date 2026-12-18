@@ -1,0 +1,22 @@
+# Sitzungsbibliothek
+
+[English](README.md) | Deutsch
+
+Eigenständiger SASD-MIT-Code und synthetische Fixtures, abgeleitet aus den Projektspezifikationen und dem Auftrag des Eigentümers. Keine fremde Terminalimplementierung oder Abhängigkeit.
+
+## Kontrakt
+
+- Target `sasd-session`, Header `<sasd/session/sessions.hpp>`, Namensraum `sasd::session`. Abhängig von `sasd-terminal-core` und dem reinen Header-Kontrakt `sasd-transport-core`, nicht vom konkreten Memory-Adapter. Der Kontrakt teilt derzeit noch das Include-Verzeichnis von transport-memory. Beispiel und Memory-Integrationstest wählen Memory; der Kontrakttest linkt ein unabhängiges Testdouble.
+- Eine `Sessions`-Instanz besitzt bis zu 16 Slots (IDs 1–16); jeder besitzt eine Engine und während der Verbindung einen exklusiven Transport. Keine globale Registry, Threads, GUI oder transportspezifischer Code. Schließen/Fehler gibt den Adapter frei; eine besitzende Bildschirmkopie kann Sitzung und Registry überleben. Pro Slot bleibt der letzte Bildschirm bis zum erfolgreichen erneuten Öffnen erhalten.
+- `openSession(id, adapter, columns, rows)` übernimmt auch bei Ablehnung den exklusiven Besitz. Erfordert einen geschlossenen/unbenutzten Slot, inaktiven Adapter und gültige Dimensionen. Erfolgreiches Öffnen liefert ein Token mit Slot-ID und monoton steigender 64-Bit-Generation; fehlgeschlagene Versuche veröffentlichen kein neues Token. Generationserschöpfung wird vor einem Überlauf abgelehnt. Tokens gelten nur innerhalb der Lebensdauer einer Registry, sind keine Authentifizierung oder global eindeutigen IDs. Alle anderen Operationen prüfen ID und Generation vor Zugriff.
+- Lebenszyklus: unbenutzt/closed → connected → closed oder failed → closed. Expliziter Abbruch führt zu failed. Doppeltes Öffnen/Schließen, unbekannte IDs, veraltete Tokens und Eingabe/Reset in nicht verbundenem Slot liefern typisierte Fehler. Kein automatisches Öffnen, Replay oder lokales Echo. Explizites Schließen bestätigt den Fehlerzustand; erfolgreiches erneutes Öffnen erfordert einen neuen inaktiven Adapter. Noch keine asynchronen Callbacks.
+- `pollReceived(token)` liest einmal höchstens 4096 Bytes und führt sie dem Kern zu. Leeres Lesen ist mit null akzeptierten Bytes erfolgreich. `sendInput(token, bytes)` sendet nur an diesen Adapter; Phase 0.1 erwartet atomare Schreibvorgänge. Jeder Lese-/Schreibfehler (auch Pufferkapazität), inkonsistente Anzahl/Zustand oder nicht unterstützte Parserbyte versetzt die Sitzung in failed und verwirft ausstehende Bytes durch Abbruch und Adapterdestruktion. Ein teilweise akzeptierter Präfix wird nicht erneut gesendet. Typisierte Fehlerdetails umfassen Terminal-, Transport- und sekundäre Bereinigungsfehler; count meldet akzeptierte Parserbytes bzw. den vom Adapter gemeldeten geschriebenen Präfix, keine Zustellung an einen entfernten Host. Der Adapter muss seinen Pufferkontrakt einhalten und auch nach fehlgeschlagenem Abbruch Ressourcen freigeben.
+- `resetSession(token)` setzt nur den verbundenen Bildschirm zurück, nicht RX-/TX-Puffer. `getSessionSnapshot(token)` liefert Zustand und besitzende Bildschirmkopie, auch bei failed/closed der aktuellen Generation. Es fragt den Transport nicht ab; externe Adapterfehler werden bei einer Operation erkannt, nicht durch asynchrone Ereignisse. Fehlerbereinigung erhält den Primärfehler und, soweit verfügbar, den Abbruchfehler. Destruktion bricht eigene offene Adapter einmalig ab, ohne Ergebnisrückgabe oder Versenden ausstehender Befehle.
+
+Feste Slot- und Chunkgrenzen sind Prototypentscheidungen (noch kein konfigurierbares Gesamtbudget). Je Memory-RX-/TX-Puffer weiterhin maximal 4 MiB logische Nutzdaten, keine Prozessspeicherobergrenze. Serialisierung durch den Aufrufer und gültige Spans erforderlich; geliehene Adapterpointer nach Fehler, Schließen oder Abbruch nicht weiterverwenden. Kein echtes I/O, Credentials, Vertrauensfreigaben, GUI, VT-/ANSI-Kompatibilitäts- oder Thread-Sicherheitsnachweis.
+
+## Build und Nachweis
+
+Root-Befehle in [Phase 0.1](../../docs/PHASE-0.1.de.md) verwenden. Vorgesehene CTest-Einträge: `session.contract` (nur Testdouble), `session.memory` (echte Memory-Integration), `session.example` (synthetischer Text). Das Beispiel gibt UTE aus.
+
+Siehe [tatsächliche Verifikation](../../docs/PHASE-0.1.de.md#dritter-schritt-p06-sitzungsbibliothek) zur direkten GCC-Kompilierung, Linkung und Ausführung sowie blockierten CMake-/CTest-Wiederholung. Teilfälle zu UTE-T-01/18/22/25/28/29/39/43/44/46 und der Headless-Grenze zu T-45/47; keine vollständige Abnahme.

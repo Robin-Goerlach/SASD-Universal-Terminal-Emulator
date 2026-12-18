@@ -1,6 +1,9 @@
+# The contract is header-only; a consumer need not link the memory adapter.
+add_library(sasd-transport-core INTERFACE)
+target_include_directories(sasd-transport-core INTERFACE include)
+target_compile_features(sasd-transport-core INTERFACE cxx_std_20)
 add_library(sasd-transport-memory STATIC src/memory.cpp)
-target_include_directories(sasd-transport-memory PUBLIC include)
-target_compile_features(sasd-transport-memory PUBLIC cxx_std_20)
+target_link_libraries(sasd-transport-memory PUBLIC sasd-transport-core)
 add_executable(ute-memory-example examples/main.cpp)
 target_link_libraries(ute-memory-example PRIVATE sasd-transport-memory)
 set(memory_targets sasd-transport-memory ute-memory-example)

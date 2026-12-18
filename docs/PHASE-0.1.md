@@ -59,3 +59,60 @@ These are subcases for UTE-T-25/28/38/39/43/44/46 and the headless aspect of T-4
 ## Second increment: P06 memory transport
 
 [Contract and limits](../libs/transport-memory/README.md). Local Debug/Release builds with GCC 14.2.0 and CMake/CTest 3.31.6: 4/4 PASS each. Commands: cmake -S . -B /tmp/ute-memory-Debug -DCMAKE_BUILD_TYPE=Debug -DUTE_BUILD_GUI=OFF -DBUILD_TESTING=ON; cmake --build /tmp/ute-memory-Debug; ctest --test-dir /tmp/ute-memory-Debug --output-on-failure; repeat with Release instead of Debug. Next: session library and generation checks. P06 not fully complete.
+
+## Third increment: P06 session library
+
+Baseline: `a8b411d41cf21fea8876155938d2e8069634b0a1`. See [session API, lifecycle and limits](../libs/session/README.md). Original SASD MIT implementation; independent synthetic test doubles and fixtures; no foreign code or new dependency. The header-only `sasd-transport-core` interface target and `sasd-session` are separate from the concrete `sasd-transport-memory` target. Fixed 16 slots and 4096-byte receive step; generation checked before all slot access, failed/closed screen retained until successful reopen. Faults abort and release the adapter, never retry; reset only the connected screen. Tokens are local to one registry; no asynchronous events or real transport yet.
+
+Verified in a separate x86-64 Debian 13.7 environment as a normal user (UID 1000), GCC/G++ 14.2.0 (14.2.0-19), GNU ar 2.44. The current environment does **not** contain CMake or CTest. Attempts `cmake -S . -B /tmp/ute-session-cmake -DUTE_BUILD_GUI=OFF -DBUILD_TESTING=ON` and `ctest --test-dir /tmp/ute-session-cmake --output-on-failure` failed with command not found (BLOCKED; no install or download). The existing CMake minimum was not changed. Direct Git access was blocked by certificate validation; TLS verification was not disabled. Text sources fetched at the pinned baseline through the GitHub connector, verified against their Git blob IDs. No full checkout and no remote CI run.
+
+Direct compiler fallback, actually executed from repository root as `bash /tmp/ute-session-verify.sh Debug` and `bash /tmp/ute-session-verify.sh Release` (temporary script below; not a new project build system). Static archives were built and linked separately, including the fake-only test without the Memory archive. `-Werror` in addition to the project's compiler warnings. Both configurations completed without warnings or errors.
+
+```bash
+#!/bin/bash
+set -euo pipefail
+mode="$1" # Debug or Release
+out="/tmp/ute-session-$mode"
+mkdir -p "$out"
+flags=(-std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror)
+case "$mode" in
+ Debug) flags+=(-O0 -g);;
+ Release) flags+=(-O3 -DNDEBUG);;
+ *) exit 2;;
+esac
+core_inc=(-Ilibs/terminal-core/include)
+transport_inc=(-Ilibs/transport-memory/include)
+session_inc=(-Ilibs/session/include)
+g++ "${flags[@]}" "${core_inc[@]}" -c libs/terminal-core/src/terminal.cpp -o "$out/core.o"
+g++ "${flags[@]}" "${transport_inc[@]}" -c libs/transport-memory/src/memory.cpp -o "$out/memory.o"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" -c libs/session/src/sessions.cpp -o "$out/session.o"
+ar rcs "$out/libcore.a" "$out/core.o"
+ar rcs "$out/libmemory.a" "$out/memory.o"
+ar rcs "$out/libsession.a" "$out/session.o"
+g++ "${flags[@]}" "${core_inc[@]}" libs/terminal-core/tests/terminal_test.cpp "$out/libcore.a" -o "$out/core-test"
+g++ "${flags[@]}" "${core_inc[@]}" libs/terminal-core/examples/main.cpp "$out/libcore.a" -o "$out/core-example"
+g++ "${flags[@]}" "${transport_inc[@]}" libs/transport-memory/tests/memory_test.cpp "$out/libmemory.a" -o "$out/memory-test"
+g++ "${flags[@]}" "${transport_inc[@]}" libs/transport-memory/examples/main.cpp "$out/libmemory.a" -o "$out/memory-example"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" libs/session/tests/session_test.cpp "$out/libsession.a" "$out/libcore.a" -o "$out/session-test"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" libs/session/tests/session_memory_test.cpp "$out/libsession.a" "$out/libcore.a" "$out/libmemory.a" -o "$out/session-memory-test"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" libs/session/examples/main.cpp "$out/libsession.a" "$out/libcore.a" "$out/libmemory.a" -o "$out/session-example"
+for name in core-test core-example memory-test memory-example session-test session-memory-test session-example; do
+ "$out/$name"
+ echo "$mode $name PASS"
+done
+
+```
+
+| Check | Status |
+|---|---|
+| Debug direct compile/link and execution of core-test, core-example, memory-test, memory-example, session-test, session-memory-test, session-example | PASS (7/7) |
+| Release same seven executables | PASS (7/7) |
+| Fake-only session contract: invalid dimensions/ID/transport, 16 slots, duplicate open/close, all stale-token operations, reset, snapshot, failure and cancellation, cleanup error, reported count bounds, short write and capacity error, destruction | PASS |
+| Memory integration: interleaved RX/TX, independent screen/input, empty and bounded polls, parser fault and accepted prefix, failed-slot isolation, fresh generation, no stale drain/write, reset does not clear pending RX, TX capacity failure | PASS |
+| `nm -C /tmp/ute-session-Release/libsession.a` filtered for Memory/Qt/QWidget (no matches); `ldd /tmp/ute-session-Release/session-test` (standard system runtime only) | PASS (direct link/source-level evidence) |
+| Existing English/German explicit requirement/test ID sets and updated document links/anchors | PASS (matching sets; full semantic review open) |
+| Root CMake configuration, CTest registration/execution, CMake independent targets and GUI/test option behavior for this increment | BLOCKED (CMake/CTest absent) |
+| Full checkout build, remote CI | BLOCKED for direct checkout; CI NOT TESTED |
+| Generation exhaustion runtime injection, allocation fault injection, sanitizer, fuzzing, true concurrent/asynchronous event handling, performance, other platforms | NOT TESTED |
+
+These are partial UTE-T-01/18/22/25/28/29/39/43/44/46 subcases and headless boundary evidence relevant to T-45/47. Not full P06 acceptance: CMake/CTest re-verification outstanding; no policy, async callbacks, real transport, VT/ANSI/xterm compatibility or GUI. P07 next: thin headless application service and end-to-end use-case test; retain existing synchronous session contract and do not implement later phases. P01/P09 and exact wider standard revisions still open.
