@@ -55,3 +55,7 @@ Quelldateien wurden lokal bereitgestellt und gebaut; direkter Git-Zugriff aus de
 | Sanitizer, Fuzzing, Allokationsfehlerinjektion, Normalnutzerlauf, Performance | NOT TESTED (Container läuft als root; keine Eskalation vorgenommen) |
 
 Dies sind Teilfälle zu UTE-T-25/28/38/39/43/44/46 und dem Headless-Aspekt von T-47, keine vollständige Abnahme dieser IDs. T-01/18/22/29/45 Sitzungs-/Transportnachweis bleibt NOT TESTED. T-48 liegt außerhalb des Umfangs. Keine VT100-/ANSI-/xterm-Kompatibilität, TERM-Ausweisung, GUI, Unicode, Attribute, Scrollregionen, echtes I/O oder Sitzungsimplementierung. Nächster Schritt: P06 begrenzter Memory Transport mit unabhängigen Kontrakttests, danach P07 Anwendungs-/Sitzungslebenszyklus und Generationsprüfung; P05 VT-Semantik und P08 GUI-Evaluation bleiben separat freigabepflichtig. Kein Release oder Phasenwechsel.
+
+## Zweiter Schritt: P06 Speichertransport
+
+[Kontrakt und Grenzen](../libs/transport-memory/README.de.md). Lokaler Debug-/Release-Build mit GCC 14.2.0 und CMake/CTest 3.31.6: jeweils 4/4 PASS. Befehle: cmake -S . -B /tmp/ute-memory-Debug -DCMAKE_BUILD_TYPE=Debug -DUTE_BUILD_GUI=OFF -DBUILD_TESTING=ON; cmake --build /tmp/ute-memory-Debug; ctest --test-dir /tmp/ute-memory-Debug --output-on-failure; analog mit Release statt Debug. Nächster Schritt: Sitzungsbibliothek und Generationsprüfung. Kein vollständiger P06-Abschluss.
