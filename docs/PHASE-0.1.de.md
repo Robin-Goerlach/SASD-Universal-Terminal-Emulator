@@ -1,0 +1,57 @@
+# Phase 0.1 — erster Headless-Kernschritt
+
+[English](PHASE-0.1.md) | Deutsch | [Roadmap](ROADMAP.de.md)
+
+**18.12.2026 · P02/P03/einfacher P04 · Teilnachweis, keine Releaseabnahme**
+
+Ausgangsstand main: `e6dcdbe2de2d0dd93aec326e7b6cc933b8c935bf`. Der Auftraggeber hat den Headless-Prototyp und nicht erzwungene main-Aktualisierungen freigegeben. Keine spätere Phase, Paketinstallation, externe Abhängigkeit oder Releasefreigabe. P01: Die genauen Revisionen der übergreifenden SASD-Standards sind noch nicht fixiert; ihre relevanten Projektleitplanken gelten weiterhin. Die vollständige P01/P09-Prüfung ist offen.
+
+## Build und Umgebung
+
+Verifiziert in einem isolierten Debian-13.3-Container (trixie), x86-64, mit vorhandenen Distributionswerkzeugen:
+
+- GCC/G++ 14.2.0 (g++-14 14.2.0-19), CMake/CTest 3.31.6 (cmake 3.31.6-2), GNU-Make-Paket 4.4.1-2.
+- C++20, Erweiterungen aus; konservative anfängliche CMake-Mindestversion 3.31.6 ist die tatsächlich getestete Version, keine Aussage gegen ältere Versionen.
+- Mit ldd beobachtete Standardlaufzeitbibliotheken: libstdc++6 und libgcc-s1 14.2.0-19, libc6 2.41-12+deb13u3 (einschließlich libm und Loader); Linux-vDSO. Keine GUI- oder externe Fachbibliothek gelinkt. Toolchain/Laufzeit sind Systemgrundlagen Klasse B (siehe [Abhängigkeitsevaluation](DEPENDENCY-EVALUATION.de.md)), nicht gebündelt. Vollständige Distributionslizenz-/SBOM-Prüfung offen.
+- Keine Downloads, Installationen, Submodule, externen Testframeworks oder eingebundenen Fremdquellen.
+
+Im Repository-Hauptverzeichnis ausführen:
+
+```sh
+cmake -S . -B build/headless -DUTE_BUILD_GUI=OFF -DBUILD_TESTING=ON
+cmake --build build/headless
+ctest --test-dir build/headless --output-on-failure
+./build/headless/libs/terminal-core/ute-core-example
+```
+
+Debug ist bei einem Einzelkonfigurationsgenerator Standard. Für Release -DCMAKE_BUILD_TYPE=Release in einem separaten Buildverzeichnis setzen. UTE_BUILD_GUI=ON verweigert absichtlich die Konfiguration, bis ein GUI-Adapter freigegeben ist. BUILD_TESTING=OFF lässt das Testprogramm weg. Das Buildverzeichnis wird ignoriert.
+
+## Öffentlicher Kontrakt / Entscheidungen
+
+- Statisches Target sasd-terminal-core, öffentlicher Header <sasd/terminal/terminal.hpp>; ute-core-example und ute-core-tests hängen nur von dieser Bibliothek ab. Keine Anwendungs-, Transport-, OS- oder GUI-Typen in der Kern-API. Verzeichnis libs/ folgt dem Architekturdokument.
+- Terminal::create prüft Dimensionen vor Multiplikation/Allokation und liefert typisierten Fehler oder eindeutigen Besitzer. Standard 80x24, Grenzen 1..512 Spalten und 1..256 Zeilen. Keine Größenänderung; jede Zelle ist ein ASCII-char, anfangs Leerzeichen. Nullbasierte Koordinaten bleiben im Raster.
+- feed verarbeitet 0x20..0x7E, CR (Spalte null), LF (Zeile weiter, Spalte bleibt), BS (links, Begrenzung auf null), HT (nächstes Vielfaches von acht, Begrenzung auf letzte Spalte). Sofortiger Umbruch; am unteren Rand scrollt das gesamte Raster und die letzte Zeile wird geleert. Bewusst Prototypverhalten, kein verzögerter DEC-Umbruch.
+- Nicht unterstützte Bytes, einschließlich ESC, setzen vor dem Konsum des Bytes einen typisierten Fehlerzustand. Akzeptiertes Präfix bleibt; weitere feeds liefern faulted bis zum expliziten Reset. Aufrufer muss den abgewiesenen Stream verwerfen, nicht dessen Rest erneut einspeisen. Keine lokalen Effekte oder Protokollantworten. Kein Escape-Parser. So stoppt der begrenzte Prototyp kontrolliert, statt Escape-Nutzdaten als gewöhnlichen Text zu interpretieren.
+- snapshot liefert eine eigene nur lesbare Kopie oder ein leeres optional bei Allokationsfehler. at liefert eine optionale Zelle, nie eine ungeprüfte Referenz. reset leert Raster, Cursor und Fehlerzustand. Synchrone, vom Aufrufer zu serialisierende API; keine Threads, globalen veränderlichen Zustände oder I/O im Kern.
+- Eigenständiger SASD-MIT-Code und selbst erstellte Fixtures ausschließlich aus dem Auftrag und den Repository-Spezifikationen; keine fremde Terminalimplementierung oder Fixtures konsultiert oder übernommen. SPDX-MIT-Header und [Lizenz](../LICENSE). Beispiel gibt nur synthetischen UTE-Text aus.
+
+## Tatsächliche Verifikation
+
+Quelldateien wurden lokal bereitgestellt und gebaut; direkter Git-Zugriff aus dem Ausführungscontainer war durch DNS blockiert. Der GitHub-Connector las den fixierten Ausgangsstand und erzeugte den Kandidaten-Tree. Alle sieben Blob-SHA-1-Kennungen der Code-/Build-/Ignore-Dateien stimmten vor der main-Aktualisierung bytegenau mit den lokal gebauten Dateien überein. Das ist kein vollständiger Checkout oder Remote-CI-Lauf.
+
+| Prüfung | Status |
+|---|---|
+| Obige Root-Befehle, Debug, CTest core.regression und core.example | PASS (2/2) |
+| Separates Debug /tmp/ute-debug, gleiche Optionen plus -DCMAKE_BUILD_TYPE=Debug | PASS (2/2) |
+| Separates Release /tmp/ute-release, gleiche Optionen plus -DCMAKE_BUILD_TYPE=Release | PASS (2/2) |
+| cmake --build /tmp/ute-debug --target sasd-terminal-core | PASS |
+| /tmp/ute-debug/libs/terminal-core/ute-core-example | PASS, Ausgabe UTE |
+| BUILD_TESTING=OFF, UTE_BUILD_GUI=OFF (/tmp/ute-no-tests), Konfiguration/Build | PASS |
+| UTE_BUILD_GUI=ON (/tmp/ute-gui-denied), Konfiguration | PASS, erwartete Ablehnung |
+| ldd des Debug-Beispiels | PASS, nur Standard-Systemlaufzeit |
+| Grenzen, Anfangszellen, CR/LF/BS/HT, Umbruch, Scrollen, Reset, Snapshot-Stabilität, alle 256 einzelnen Bytewerte, jeder Zweiteilsplit und byteweiser gültiger Stream, fragmentiertes nicht unterstütztes ESC | PASS innerhalb core.regression |
+| Bestehende englische/deutsche Anforderungs-/Test-ID-Mengen | PASS, identische Mengen; vollständige semantische Übersetzungsprüfung offen |
+| Vollständiger Checkout-Build, Remote-CI | BLOCKED für direkten Checkout; CI NOT TESTED |
+| Sanitizer, Fuzzing, Allokationsfehlerinjektion, Normalnutzerlauf, Performance | NOT TESTED (Container läuft als root; keine Eskalation vorgenommen) |
+
+Dies sind Teilfälle zu UTE-T-25/28/38/39/43/44/46 und dem Headless-Aspekt von T-47, keine vollständige Abnahme dieser IDs. T-01/18/22/29/45 Sitzungs-/Transportnachweis bleibt NOT TESTED. T-48 liegt außerhalb des Umfangs. Keine VT100-/ANSI-/xterm-Kompatibilität, TERM-Ausweisung, GUI, Unicode, Attribute, Scrollregionen, echtes I/O oder Sitzungsimplementierung. Nächster Schritt: P06 begrenzter Memory Transport mit unabhängigen Kontrakttests, danach P07 Anwendungs-/Sitzungslebenszyklus und Generationsprüfung; P05 VT-Semantik und P08 GUI-Evaluation bleiben separat freigabepflichtig. Kein Release oder Phasenwechsel.

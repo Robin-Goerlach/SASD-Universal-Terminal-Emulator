@@ -4,6 +4,9 @@
 
 **Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: Planungsentwurf zur Freigabe**
 
+> **Implementierungsstand 18.12.2026:** [Phase 0.1 – Build, Kern-API und Teilnachweis](PHASE-0.1.de.md). P02/P03/einfacher P04 sind begonnen und lokal getestet; die vollständigen Gates bleiben offen. Die nachfolgenden Planungsangaben sind keine vollständige Funktionsabnahme.
+
+
 ## 1. Architekturziele
 
 UTE ist eine native Administrationsarbeitsumgebung aus unabhängig entwickelten SASD-Bibliotheken unter MIT. Dies ersetzt die frühere Präferenz zur Integration von libvterm oder Contour. Vorhandene Programme sind Referenzen, keine Quellcodelieferanten. Eine schlanke Anwendung setzt Bibliotheken zusammen; Plattform und Oberfläche bleiben austauschbar. Historische und moderne Emulation teilen Infrastruktur, aber keine unverifizierte Semantik. Siehe [Lastenheft](REQUIREMENTS.de.md), [Pflichtenheft](FUNCTIONAL-SPECIFICATION.de.md), [Sicherheit](SECURITY.de.md), [Teststrategie](TESTING.de.md), [Roadmap](ROADMAP.de.md) und [Abhängigkeitspolitik](DEPENDENCY-EVALUATION.de.md). Architektur ist Vorschlag außer den Auftraggebervorgaben Eigencode, Library-first und dünne Präsentation.

@@ -6,7 +6,7 @@ Deutsch | [English](README.md)
 
 SASD Universal Terminal Emulator ist als modulare, plattformübergreifende Anwendung für zeichenbasierte Terminals, serielle Konsolen, die Remote-Administration und in späteren Versionen grafische X11-Sitzungen konzipiert. Das Projekt soll die einfache Bedienbarkeit eines Terminalemulators mit der Flexibilität verbinden, die Systemadministratoren, Netzwerktechniker und Forscher beim Umgang mit unterschiedlichen Computergenerationen benötigen.
 
-> **Projektstatus — Initiierung und Konzeption (Dezember 2026):** Das Repository enthält aktuell Dokumentation und die MIT-Lizenz. Es stehen noch keine ausführbare Anwendung, Installationspakete oder verifizierte Terminalkompatibilität zur Verfügung. Alle nachfolgend beschriebenen Funktionen, Architekturentscheidungen und Meilensteine sind Entwicklungsziele, keine bereits implementierten Funktionen.
+> **Projektstatus — Phase 0.1, Headless-Kernprototyp:** Erste ASCII-Raster-/Cursorbibliothek mit getestetem CMake-/CTest-Build. Noch keine installierbare Anwendung oder verifizierte Terminalkompatibilität. Weitere Funktionen unten bleiben Entwicklungsziele. Siehe [Build und Teilnachweis](docs/PHASE-0.1.de.md).
 
 ### VT100-Modus — Designentwurf
 
@@ -19,7 +19,7 @@ SASD Universal Terminal Emulator ist als modulare, plattformübergreifende Anwen
 - [Lastenheft](docs/REQUIREMENTS.de.md) ([English](docs/REQUIREMENTS.md))
 - [Pflichtenheft](docs/FUNCTIONAL-SPECIFICATION.de.md) ([English](docs/FUNCTIONAL-SPECIFICATION.md))
 
-Planungsentwürfe zur Freigabe; Lasten-/Pflichtenheft Version 0.3, ergänzende Dokumente Version 0.2. Keine Implementierungsfreigabe oder verifizierte Funktionen.
+Planungsentwürfe zur Freigabe; Lasten-/Pflichtenheft Version 0.3, ergänzende Dokumente Version 0.2. Die begrenzte Headless-Implementierung ist freigegeben; weitere Funktionen bleiben ungeprüft.
 
 - [Softwarearchitektur](docs/ARCHITECTURE.de.md) ([English](docs/ARCHITECTURE.md))
 - [Sicherheitsarchitektur](docs/SECURITY.de.md) ([English](docs/SECURITY.md))
@@ -205,7 +205,7 @@ Eigenentwicklung und dünne Präsentation sind Auftraggebervorgaben. Vom OS-Hers
 
 | Meilenstein | Angestrebtes Ergebnis |
 | --- | --- |
-| 0.1 | Architektur, Anforderungen, Build-Grundgerüst und einfaches Terminalfenster |
+| 0.1 | Architektur, Anforderungen, Headless-Build, Terminalkern und Memory-Transport-Prototyp |
 | 0.2 | Serieller Transport, Gerätekonfiguration und Loopback-Tests |
 | 0.3 | VT100-Profil und dokumentierte Kompatibilitätstests |
 | 0.4 | Lokales Linux-PTY und interaktive Shell-Integration |
@@ -245,7 +245,7 @@ Englisch ist die primäre Sprache für Quellcode und technische Dokumentation. D
 
 ## 13. Einstieg und Mitwirkung
 
-Das Projekt hat noch keine installierbare Version erreicht. Build- und Installationsanleitungen werden bereitgestellt, sobald ein getesteter Build verfügbar ist. Bis dahin stehen die Präzisierung der Anforderungen, die Architektur, die Evaluation von Abhängigkeiten und der Aufbau des ersten Testframeworks im Vordergrund.
+Noch keine installierbare Version. Die [verifizierte Headless-Buildanleitung](docs/PHASE-0.1.de.md) enthält Toolchain, API, Tests und Grenzen des Kernprototyps.
 
 Vorschläge, reproduzierbare Fehlerberichte, Terminalspezifikationen, Kompatibilitätsnachweise und klar abgegrenzte Beiträge sind willkommen. GitHub Issues dienen für Funktionsvorschläge und Fehlermeldungen. Soweit relevant, bitte Betriebssystem, Terminalprofil, Verbindungstyp, erwartetes Verhalten, beobachtetes Verhalten und bereinigte Reproduktionsschritte angeben. Keine Passwörter, privaten Schlüssel oder vertraulichen Sitzungsprotokolle veröffentlichen.
 

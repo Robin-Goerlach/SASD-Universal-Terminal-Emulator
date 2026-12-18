@@ -4,6 +4,9 @@ English | [Deutsch](ROADMAP.de.md)
 
 **Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: design draft for approval**
 
+> **Implementation status 2026-12-18:** [Phase 0.1 – build, core API and partial evidence](PHASE-0.1.md). P02/P03/basic P04 have begun and were locally tested; full gates remain open. The planning material below is not complete feature acceptance.
+
+
 ## 1. Planning and authorization
 
 Gate-based plan, no date promise or implementation authorization. Own libraries and thin presentation replace foreign-engine integration; additional initial effort explicitly recognized. Deliver a small verifiable feature rather than a full emulator first. Retain milestone numbering, make 0.1 headless-first. See [requirements](REQUIREMENTS.md), [architecture](ARCHITECTURE.md), [security](SECURITY.md), [testing](TESTING.md), [dependencies](DEPENDENCY-EVALUATION.md).

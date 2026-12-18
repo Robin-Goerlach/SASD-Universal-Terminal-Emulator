@@ -4,9 +4,12 @@ English | [Deutsch](TESTING.de.md)
 
 **Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: design draft for approval**
 
+> **Implementation status 2026-12-18:** [Phase 0.1 – build, core API and partial evidence](PHASE-0.1.md). P02/P03/basic P04 have begun and were locally tested; full gates remain open. The planning material below is not complete feature acceptance.
+
+
 ## 1. Quality objectives
 
-Prove behavior, not code volume or screenshots. Every UTE-R links to UTE-S and UTE-T in [system specification](FUNCTIONAL-SPECIFICATION.md). All 48 acceptance tests are planned, not executed. Libraries, domain and application must be testable without GUI or display; business tests invoke the same methods as buttons. This document adds subcases and evidence rules, not new requirement IDs. Independent verification where practical.
+Prove behavior, not code volume or screenshots. Every UTE-R links to UTE-S and UTE-T in [system specification](FUNCTIONAL-SPECIFICATION.md). The 48 complete acceptance tests remain open; initial subcases have been executed (see partial evidence). Libraries, domain and application must be testable without GUI or display; business tests invoke the same methods as buttons. This document adds subcases and evidence rules, not new requirement IDs. Independent verification where practical.
 
 ## 2. Test layers
 
@@ -22,7 +25,7 @@ Prove behavior, not code volume or screenshots. Every UTE-R links to UTE-S and U
 | Safety/stress | hostile inputs, Negative Trust, secrets, races, exhaustion | sanitizers/fuzz, fake clock, isolated VMs |
 | Release | clean install/upgrade/uninstall offline, docs, SBOM | Debian VM and actual hardware where required |
 
-Start standard C++ assertions/CTest; external harness only by approval. Candidate presets headless-debug, headless-release, sanitizers (ASan/UBSan), fuzz, gui-debug (approved foundation), package-release. Debug/release both tested; sanitizers developmental tools only after assessment. Planned commands (not yet implemented):
+Start standard C++ assertions/CTest; external harness only by approval. Candidate presets headless-debug, headless-release, sanitizers (ASan/UBSan), fuzz, gui-debug (approved foundation), package-release. Debug/release both tested; sanitizers developmental tools only after assessment. Commands executed for the core prototype (partial evidence above):
 ```sh
 cmake -S . -B build/headless -DUTE_BUILD_GUI=OFF -DBUILD_TESTING=ON
 cmake --build build/headless

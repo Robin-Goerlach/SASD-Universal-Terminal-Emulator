@@ -4,6 +4,9 @@ English | [Deutsch](ARCHITECTURE.de.md)
 
 **Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: design draft for approval**
 
+> **Implementation status 2026-12-18:** [Phase 0.1 – build, core API and partial evidence](PHASE-0.1.md). P02/P03/basic P04 have begun and were locally tested; full gates remain open. The planning material below is not complete feature acceptance.
+
+
 ## 1. Architectural objectives
 
 UTE is a native-first administration workbench built from independently authored SASD libraries under MIT. This replaces the earlier preference for integrating libvterm or Contour. Existing programs are references, not source suppliers. A small application assembles libraries; platform interfaces and the user interface remain replaceable. Historical and modern emulation share infrastructure but not unverified semantics. See [requirements](REQUIREMENTS.md), [system specification](FUNCTIONAL-SPECIFICATION.md), [security](SECURITY.md), [testing](TESTING.md), [roadmap](ROADMAP.md) and [dependency policy](DEPENDENCY-EVALUATION.md). Architecture is a proposal except the owner's directions for own code, library-first and thin presentation.

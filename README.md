@@ -6,7 +6,7 @@
 
 SASD Universal Terminal Emulator is a planned modular, cross-platform application for character-based terminals, serial consoles, remote administration and, in later releases, graphical X11 sessions. Its purpose is to combine the accessibility of a simple terminal emulator with the flexibility required by system administrators, network engineers and researchers working with diverse generations of computer systems.
 
-> **Project status — initiation and design (December 2026):** The repository currently contains documentation and the MIT license. No executable, installation package or verified terminal compatibility is available yet. All capabilities, architecture choices and release milestones below describe development objectives, not implemented features.
+> **Project status — phase 0.1, headless core prototype:** First ASCII grid/cursor library with tested CMake/CTest build. No installable application or verified terminal compatibility yet. Other capabilities below remain development objectives. See [build and partial evidence](docs/PHASE-0.1.md).
 
 ### VT100 mode — design concept
 
@@ -19,7 +19,7 @@ SASD Universal Terminal Emulator is a planned modular, cross-platform applicatio
 - [Customer requirements specification](docs/REQUIREMENTS.md) ([Deutsch](docs/REQUIREMENTS.de.md))
 - [System / functional specification](docs/FUNCTIONAL-SPECIFICATION.md) ([Deutsch](docs/FUNCTIONAL-SPECIFICATION.de.md))
 
-Planning drafts for approval: requirements/system specification version 0.3, supporting documents version 0.2. No implementation authorization or verified capabilities.
+Planning drafts for approval: requirements/system specification version 0.3, supporting documents version 0.2. The limited headless implementation is authorized; further capabilities remain unverified.
 
 - [Architecture](docs/ARCHITECTURE.md) ([Deutsch](docs/ARCHITECTURE.de.md))
 - [Security architecture](docs/SECURITY.md) ([Deutsch](docs/SECURITY.de.md))
@@ -205,7 +205,7 @@ Own implementation and thin presentation are owner directions. OS-vendor or dist
 
 | Milestone | Intended outcome |
 | --- | --- |
-| 0.1 | Architecture, requirements, build skeleton and basic terminal window |
+| 0.1 | Architecture, requirements, headless build, terminal core and memory transport prototype |
 | 0.2 | Serial transport, device configuration and loopback tests |
 | 0.3 | VT100 profile and documented compatibility tests |
 | 0.4 | Local Linux PTY and interactive shell integration |
@@ -245,7 +245,7 @@ English is the primary language for source code and technical documentation. Ger
 
 ## 13. Getting started and contributing
 
-This project has not yet reached an installable release. Build and installation instructions will be provided once a tested build exists. Until then, the primary tasks are to refine requirements, establish the architecture, evaluate dependencies and create the initial test framework.
+No installable release yet. The [verified headless build guide](docs/PHASE-0.1.md) records toolchain, API, tests and limitations of the core prototype.
 
 Suggestions, reproducible bug reports, terminal specifications, compatibility evidence and carefully scoped contributions are welcome. Use GitHub Issues to propose features or report problems. Include the operating system, terminal profile, connection type, expected behavior, observed behavior and sanitized reproduction steps where relevant. Do not include passwords, private keys or confidential session transcripts.
 

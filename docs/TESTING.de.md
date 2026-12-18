@@ -4,9 +4,12 @@
 
 **Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: Planungsentwurf zur Freigabe**
 
+> **Implementierungsstand 18.12.2026:** [Phase 0.1 – Build, Kern-API und Teilnachweis](PHASE-0.1.de.md). P02/P03/einfacher P04 sind begonnen und lokal getestet; die vollständigen Gates bleiben offen. Die nachfolgenden Planungsangaben sind keine vollständige Funktionsabnahme.
+
+
 ## 1. Qualitätsziele
 
-Verhalten nachweisen, nicht Codeumfang oder Screenshots. Jedes UTE-R mit UTE-S und UTE-T im [Pflichtenheft](FUNCTIONAL-SPECIFICATION.de.md) verknüpft. Alle 48 Abnahmetests geplant, nicht ausgeführt. Bibliotheken, Domäne und Anwendung ohne GUI/Display testbar; Business-Tests rufen dieselben Methoden wie Buttons auf. Dieses Dokument ergänzt Unterfälle/Nachweisregeln, keine neuen Anforderungs-IDs. Soweit möglich unabhängige Verifikation.
+Verhalten nachweisen, nicht Codeumfang oder Screenshots. Jedes UTE-R mit UTE-S und UTE-T im [Pflichtenheft](FUNCTIONAL-SPECIFICATION.de.md) verknüpft. Die 48 vollständigen Abnahmetests bleiben offen; erste Teilfälle wurden ausgeführt (siehe Teilnachweis). Bibliotheken, Domäne und Anwendung ohne GUI/Display testbar; Business-Tests rufen dieselben Methoden wie Buttons auf. Dieses Dokument ergänzt Unterfälle/Nachweisregeln, keine neuen Anforderungs-IDs. Soweit möglich unabhängige Verifikation.
 
 ## 2. Testebenen
 
@@ -22,7 +25,7 @@ Verhalten nachweisen, nicht Codeumfang oder Screenshots. Jedes UTE-R mit UTE-S u
 | Sicherheit/Last | feindselige Eingaben, Negative Trust, Secrets, Races, Erschöpfung | Sanitizer/Fuzz, Testuhr, isolierte VMs |
 | Release | saubere Installation/Upgrade/Deinstallieren offline, Doku, SBOM | Debian-VM und reale Hardware soweit erforderlich |
 
-Zunächst Standard-C++-Assertions/CTest; externes Harness nur mit Freigabe. Kandidatenpresets headless-debug, headless-release, sanitizers (ASan/UBSan), fuzz, gui-debug (genehmigte Grundlage), package-release. Debug/Release testen; Sanitizer Entwicklungswerkzeuge nach Bewertung. Geplante Befehle (noch nicht implementiert):
+Zunächst Standard-C++-Assertions/CTest; externes Harness nur mit Freigabe. Kandidatenpresets headless-debug, headless-release, sanitizers (ASan/UBSan), fuzz, gui-debug (genehmigte Grundlage), package-release. Debug/Release testen; Sanitizer Entwicklungswerkzeuge nach Bewertung. Für den Kernprototyp ausgeführte Befehle (Teilnachweis siehe oben):
 ```sh
 cmake -S . -B build/headless -DUTE_BUILD_GUI=OFF -DBUILD_TESTING=ON
 cmake --build build/headless

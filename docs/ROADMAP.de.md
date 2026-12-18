@@ -4,6 +4,9 @@
 
 **Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: Planungsentwurf zur Freigabe**
 
+> **Implementierungsstand 18.12.2026:** [Phase 0.1 – Build, Kern-API und Teilnachweis](PHASE-0.1.de.md). P02/P03/einfacher P04 sind begonnen und lokal getestet; die vollständigen Gates bleiben offen. Die nachfolgenden Planungsangaben sind keine vollständige Funktionsabnahme.
+
+
 ## 1. Planung und Freigabe
 
 Gate-basierter Plan, keine Kalenderzusage und keine Implementierungsfreigabe. Eigene Bibliotheken und dünne Präsentation ersetzen Fremdengine-Integration; höherer Anfangsaufwand ausdrücklich berücksichtigt. Früh kleine überprüfbare Funktion statt vollständiger Emulator. Meilensteinzählung beibehalten, 0.1 Headless-first. Siehe [Lastenheft](REQUIREMENTS.de.md), [Architektur](ARCHITECTURE.de.md), [Sicherheit](SECURITY.de.md), [Teststrategie](TESTING.de.md), [Abhängigkeiten](DEPENDENCY-EVALUATION.de.md).

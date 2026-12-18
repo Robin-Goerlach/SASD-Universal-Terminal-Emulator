@@ -4,6 +4,9 @@ English | [Deutsch](DEPENDENCY-EVALUATION.de.md)
 
 **Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: evaluation plan, no dependency approval**
 
+> **Implementation status 2026-12-18:** [Phase 0.1 – build, core API and partial evidence](PHASE-0.1.md). P02/P03/basic P04 have begun and were locally tested; full gates remain open. The planning material below is not complete feature acceptance.
+
+
 ## 1. Owner decision
 
 The research preference for libvterm/Contour is superseded: SASD feature code is independently authored under MIT. Foreign engines are not integration options even with permissive licenses. No copy, fork, rename, translation, AI paraphrase or structural reconstruction. Prefer internal libraries and native OS/standard language facilities. Own code reduces provenance risks, cannot guarantee legal certainty. No bespoke cryptography, compiler or OS; safe maintained foundation separately approved or defer feature. SASD UI Toolkit is the preferred GUI candidate but not implicitly approved; Qt remains fallback/reference. SSH, X11 and test tools are not implicitly approved. OS-vendor/distribution packaging improves update and provenance options but is not a license/security/capability approval. If approved, use the system package rather than vendoring or runtime download.

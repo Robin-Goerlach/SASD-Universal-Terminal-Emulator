@@ -4,6 +4,9 @@
 
 **Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: Evaluationsplan, keine Abhängigkeitsfreigabe**
 
+> **Implementierungsstand 18.12.2026:** [Phase 0.1 – Build, Kern-API und Teilnachweis](PHASE-0.1.de.md). P02/P03/einfacher P04 sind begonnen und lokal getestet; die vollständigen Gates bleiben offen. Die nachfolgenden Planungsangaben sind keine vollständige Funktionsabnahme.
+
+
 ## 1. Auftraggeberentscheidung
 
 Die Forschungspräferenz libvterm/Contour ist ersetzt: SASD-Funktionscode wird unabhängig unter MIT entwickelt. Fremde Engines sind auch bei permissiver Lizenz keine Integrationsoption. Nicht kopieren, forken, umbenennen, übersetzen, mit KI paraphrasieren oder strukturell nachbauen. Eigene Bibliotheken und native OS-/Standardsprachfunktionen bevorzugen. Eigenentwicklung reduziert Herkunftsrisiken, garantiert keine Rechtssicherheit. Keine eigene Kryptografie, eigener Compiler oder eigenes OS; sichere gepflegte Grundlage separat freigeben, sonst Funktion zurückstellen. SASD UI Toolkit ist bevorzugter GUI-Kandidat, aber nicht implizit freigegeben; Qt bleibt Fallback/Referenz. SSH, X11 und Testtools keine implizite Freigabe. OS-Hersteller-/Distributionspaketierung verbessert Update-/Herkunftsoptionen, ist aber keine Lizenz-/Sicherheits-/Fähigkeitsfreigabe. Nach Freigabe Systempaket statt Vendoring/Laufzeitdownload.
