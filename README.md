@@ -14,6 +14,13 @@ SASD Universal Terminal Emulator is a planned modular, cross-platform applicatio
 
 *Concept visualization of the planned interface, with optional CRT effects and an example Linux serial session. Not a screenshot of a working application.*
 
+### Planning documents
+
+- [Customer requirements specification](docs/REQUIREMENTS.md) ([Deutsch](docs/REQUIREMENTS.de.md))
+- [System / functional specification](docs/FUNCTIONAL-SPECIFICATION.md) ([Deutsch](docs/FUNCTIONAL-SPECIFICATION.de.md))
+
+Both documents are version 0.1 drafts for approval, not authorization to implement or claims of verified functionality.
+
 ## 1. Vision and objectives
 
 UTE is intended to provide a common, consistent interface to different computer generations and communication protocols without forcing users to understand every underlying technical detail.

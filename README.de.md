@@ -14,6 +14,13 @@ SASD Universal Terminal Emulator ist als modulare, plattformübergreifende Anwen
 
 *Konzeptvisualisierung der geplanten Oberfläche mit optionalen CRT-Effekten und einer beispielhaften seriellen Linux-Sitzung. Kein Screenshot einer lauffähigen Anwendung.*
 
+### Planungsdokumente
+
+- [Lastenheft](docs/REQUIREMENTS.de.md) ([English](docs/REQUIREMENTS.md))
+- [Pflichtenheft](docs/FUNCTIONAL-SPECIFICATION.de.md) ([English](docs/FUNCTIONAL-SPECIFICATION.md))
+
+Beide Dokumente sind Entwürfe der Version 0.1 zur Freigabe, keine Implementierungsfreigabe oder Behauptung verifizierter Funktionen.
+
 ## 1. Vision und Ziele
 
 UTE soll eine gemeinsame, konsistente Benutzeroberfläche für verschiedene Computergenerationen und Kommunikationsprotokolle bereitstellen, ohne vom Anwender ein Verständnis sämtlicher technischer Details zu verlangen.
