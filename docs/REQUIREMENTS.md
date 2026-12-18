@@ -2,7 +2,7 @@
 
 English | [Deutsch](REQUIREMENTS.de.md) · [System Specification](FUNCTIONAL-SPECIFICATION.md)
 
-**Version:** 0.2 · **Date:** 2026-12-18 · **Status:** Draft for approval
+**Version:** 0.3 · **Date:** 2026-12-18 · **Status:** Draft for approval
 
 ## 1. Purpose and status
 
@@ -39,7 +39,7 @@ Each UTE-R-XX ID is immutable. **M** (must for 1.0), **S** (should; deferred onl
 
 ## 5. Requirements catalogue
 
-**Revision 0.2:** Own MIT implementation, library-first and thin presentation are owner directions. UTE-R-43–46 extend existing IDs. Prior integration preference from market study superseded; references are comparisons only. See [architecture](ARCHITECTURE.md) and [dependency evaluation](DEPENDENCY-EVALUATION.md).
+**Revision 0.3:** SASD UI Toolkit becomes the preferred GUI candidate without being pre-approved; maintained OS/distribution packages may pass a documented gate; no bespoke SSH cryptography; UTE-R-47–48 add GUI selection and the separately architected V3 IBM mainframe family. **Revision 0.2:** Own MIT implementation, library-first and thin presentation are owner directions. UTE-R-43–46 extend existing IDs. Prior integration preference from market study superseded; references are comparisons only. See [architecture](ARCHITECTURE.md) and [dependency evaluation](DEPENDENCY-EVALUATION.md).
 
 ### UTE-R-01
 
@@ -496,11 +496,31 @@ Thin presentation: buttons, menus, keyboard shortcuts and all UI actions invoke 
 
 **Priority / milestone:** M / 0.1
 
-Prefer native OS and standard language/runtime facilities over external feature libraries. Framework/tool/process exceptions are separately approved. Maintained system SSH preferred to bespoke cryptography; if no safe approved integration, defer.
+Prefer native OS and standard language/runtime facilities over external feature libraries. A capability maintained and packaged by the OS vendor/distribution may be considered, but presence in a package manager is not approval. Prefer an approved system package over vendoring or runtime download. Framework/tool/process exceptions are separately approved. SSH must use an approved maintained system implementation; UTE never implements SSH cryptographic primitives. If no safe approved integration exists, defer.
 
 **Acceptance criterion:** Owner-approved dependency register documents exact purpose, version, license, necessity, distribution/linkage/process model and alternatives; no new dependency without gate.
 
 **Implementation and test:** [UTE-S-46 / UTE-T-46](FUNCTIONAL-SPECIFICATION.md#ute-s-46)
+
+### UTE-R-47
+
+**Priority / milestone:** M / 0.1
+
+GUI foundation selection: evaluate the SASD UI Toolkit first as the preferred presentation foundation. It is not automatically approved or assumed complete. The presentation remains replaceable and thin; domain/application/library targets compile and test without any GUI toolkit. Qt or another framework is only a documented fallback/exception after comparison and owner approval.
+
+**Acceptance criterion:** The decision record pins the exact SASD UI Toolkit commit/release and demonstrates required widgets/rendering, keyboard/accessibility, target platforms, packaging, security maintenance, license/provenance and headless dependency boundaries. A blocked or insufficient toolkit does not block the headless core; any fallback records why it is necessary.
+
+**Implementation and test:** [UTE-S-47 / UTE-T-47](FUNCTIONAL-SPECIFICATION.md#ute-s-47)
+
+### UTE-R-48
+
+**Priority / milestone:** C / 3.0
+
+IBM mainframe terminal family: evaluate a separately architected V3, with IBM 3270 over TN3270/TN3270E as the first practical candidate. Its block records, mapped screen buffer, fields, AID keys, EBCDIC/code-page handling and device negotiation must not be modelled as VT escape-stream behavior. Historical System/360-era IBM 1052/2260 support requires a separate study; IBM 5250 requires a separate scope decision.
+
+**Acceptance criterion:** Before implementation, an owner-approved ADR defines exact terminal/device types, host/protocol test environment, public specifications, security model and compatibility claim. Prototype and tests prove the block-terminal engine is independent of VT/xterm parsing while sharing only suitable application/session/presentation contracts. No V3 support is advertised without device-specific evidence.
+
+**Implementation and test:** [UTE-S-48 / UTE-T-48](FUNCTIONAL-SPECIFICATION.md#ute-s-48)
 
 ## 6. Acceptance, evidence and change process
 
@@ -526,13 +546,16 @@ Each evidence record must contain requirements/test IDs, exact build/commit, OS/
 | 1.0 | Installable Linux release, performance/security review and evidence package |
 | 1.x | Additional platforms/profiles, existing-display X11 forwarding and jump-host evaluation |
 | 2.0 and later | Approved optional managed X11; later providers based on evidence |
+| 3.0 | Separately approved IBM mainframe family discovery and 3270/TN3270E prototype; historical 1052/2260 study |
+| 3.x and later | Additional mainframe profiles only with device-specific evidence; 5250 separate decision |
 
-Open decisions: exact VT100 conformance subset and geometry; supported Debian releases and hardware; own-library API, approved GUI foundation and system SSH; wording of host-key trust/expiry rules; final workload and resource budgets; CRT defaults beyond proposed modern default; X11 trust-domain isolation model; which later protocols merit development. Resolve through recorded evaluation and owner approval; do not silently assume decisions.
+Open decisions: exact VT100 conformance subset and geometry; supported Debian releases and hardware; own-library API, approved GUI foundation and system SSH; wording of host-key trust/expiry rules; final workload and resource budgets; CRT defaults beyond proposed modern default; X11 trust-domain isolation model; which later protocols merit development; exact V3 IBM terminal families, host access and reference systems. Resolve through recorded evaluation and owner approval; do not silently assume decisions.
 
 ## 8. Sources and provenance
 
 - [Repository README](../README.md) (baseline commit 1c13c16c4e563a2141ad76b090176edbe9a84496) and its German companion; [MIT license](../LICENSE).
 - SASD-UTE-Markt-und-Technologierecherche-2026_12_18.md (18 Dec 2026, project research in owner’s saved files; not republished here): competitor/reference taxonomy, section 11 architecture options, section 12 risk and license analysis, section 13 E-01–E-12 and roadmap. Research is qualitative; no benchmarks or audits completed.
+- [IBM 3270 introduction](https://www.ibm.com/docs/en/zos-basic-skills?topic=enhanced-introduction-3270-terminal), [IBM 3270 data stream](https://www.ibm.com/docs/en/zos-basic-skills?topic=terminal-3270-data-stream) and [RFC 2355 TN3270E](https://www.rfc-editor.org/rfc/rfc2355) are discovery sources for UTE-R-48, not implementation evidence.
 - [DEC manuals](https://bitsavers.org/pdf/dec/terminal/), [xterm control sequences](https://invisible-island.net/xterm/ctlseqs/), [vttest](https://invisible-island.net/vttest/vttest.html), [OpenSSH manual](https://man.openbsd.org/ssh), [X.Org](https://www.x.org/). Sources for future validation, not evidence that UTE already supports these functions.
 - SASD Screen Design Philosophy, SASD Development Standard and SASD Negative Trust as specified in project README; applicable detailed standards should be version-pinned during 0.1.
 

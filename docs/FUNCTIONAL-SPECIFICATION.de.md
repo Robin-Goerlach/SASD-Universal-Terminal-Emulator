@@ -2,7 +2,7 @@
 
 [English](FUNCTIONAL-SPECIFICATION.md) | Deutsch · [Lastenheft](REQUIREMENTS.de.md)
 
-**Version:** 0.2 · **Stand:** 18.12.2026 · **Status:** Entwurf zur Freigabe
+**Version:** 0.3 · **Stand:** 18.12.2026 · **Status:** Entwurf zur Freigabe
 
 ## 1. Zweck, Status und Nachverfolgbarkeit
 
@@ -679,11 +679,35 @@ Vorgeschlagene Abläufe: UC-01 Serial → Gerät/Parameter → öffnen → Konso
 
 **Anforderung:** [UTE-R-46](REQUIREMENTS.de.md#ute-r-46) · **Priorität / Meilenstein:** M / 0.1
 
-**Umsetzung:** Native Serial-/PTY-/Socketadapter; GUI-Grundlage, Credential-Speicher und SSH-/X11-Prozessfähigkeiten separat bewerten; alle Fremdabhängigkeiten per Gate.
+**Umsetzung:** Native Serial-/PTY-/Socketadapter; OS-/Distributionspakete als versionsfixierte Fähigkeiten bewerten, nie als automatische Erlaubnis; freigegebene Paketfähigkeit vor Vendoring/Laufzeitdownload. GUI-Grundlage, Credential-Speicher und SSH-/X11-Prozesse separat bewerten. SSH-Adapter startet/überwacht eine freigegebene gepflegte Systemimplementierung; UTE implementiert keine SSH-Kryptoprimitiven.
 
 **UTE-T-46 – Verifikation:** Build, tatsächliche Links/Prozesse, Paket/SBOM mit genehmigtem Register vergleichen; SSH-Sicherheit nachweisen oder blockiert markieren.
 
 **Soll-Ergebnis:** Genehmigtes Abhängigkeitsregister dokumentiert Zweck, Version, Lizenz, Notwendigkeit, Distribution/Link-/Prozessmodell und Alternativen; keine neue Abhängigkeit ohne Gate.
+
+**Status:** NOT TESTED
+
+### UTE-S-47
+
+**Anforderung:** [UTE-R-47](REQUIREMENTS.de.md#ute-r-47) · **Priorität / Meilenstein:** M / 0.1
+
+**Umsetzung:** Eine `IPresentationAdapter`-Grenze über Anwendungsbefehlen und lesendem View-State definieren. Ein fixiertes SASD-UI-Toolkit-Target zuerst evaluieren; in `app/presentation/sasd-ui` (oder gleichwertig) isolieren, keine Toolkit-Typen in Anwendung/Domänenbibliotheken. Qt/anderer Adapter nur nach dokumentierter Fallbackfreigabe.
+
+**UTE-T-47 – Verifikation:** Kern/Anwendung mit deaktivierter GUI bauen/testen; soweit verfügbar Minimal-SASD-UI-Adapter und Spy-Dispatch der Controls kompilieren; Abhängigkeitsgraph, Plattform-/Paket-/Lizenz-/Sicherheits-/Barrierefreiheitsnachweise prüfen. Fallbackentscheidung bei fehlender Pflichtfähigkeit durchspielen.
+
+**Soll-Ergebnis:** Exakter bevorzugter Kandidat und Nachweise erfasst; alle Controls delegieren benannte Anwendungsmethoden; Headless-Targets unabhängig; unzureichender Toolkit-Status offen statt durch kopierte Fachlogik verdeckt.
+
+**Status:** NOT TESTED
+
+### UTE-S-48
+
+**Anforderung:** [UTE-R-48](REQUIREMENTS.de.md#ute-r-48) · **Priorität / Meilenstein:** C / 3.0
+
+**Umsetzung:** Separates SASD-eigenes Blockterminalpaket (Arbeitsname `sasd-terminal-3270`) mit Record-Framing, 3270-Datenstromparser, abgebildetem Puffer/Feldern, AID-Eingabe und explizitem EBCDIC-/Codepage-Dienst. TN3270/TN3270E-Codec besitzt Telnet-Verhandlung, EOR-Records, Geräte-/LU-/Funktionsverhandlung und TN3270E-Header. Darf übergeordneten Sitzungs-/Präsentationsvertrag erfüllen, aber keine `ITerminalEngine`-Annahmen mit VT-Bytestromzwang. 1052/2260 separat erforschen; 5250 nicht in diesen Umfang ziehen.
+
+**UTE-T-48 – Verifikation:** Unabhängig abgeleitete Fixtures für fragmentierte Records, EOR, Befehle/Orders/Adressen, geschützte Felder, AID-Tasten, Codepage-Roundtrips, fehlerhafte/überlange Records, TN3270E-Verhandlungs-/Headerfehler, Abbruch und Reconnect. Architekturtests verweigern Abhängigkeiten des 3270-Parsers auf VT/xterm-Parser. Nur gegen autorisierte Referenzhosts/-emulatoren und gerätespezifische Manifeste prüfen.
+
+**Soll-Ergebnis:** Genehmigter V3-ADR und Prototypnachweise zeigen korrekte Blocksemantik, begrenzte feindselige Eingaben und ehrliche Geräte-/Protokollmatrix; VT/xterm-Regressionen unverändert.
 
 **Status:** NOT TESTED
 
@@ -722,6 +746,8 @@ Vorschlag Nachweisdatei: `tests/evidence/<release>/<test-id>-<platform>.md` mit 
 | 1.0 | Debian-Paket, Doku, SBOM, Release-Nachweise | Alle Muss-Tests bestanden; Review der S-Abweichungen; Auftraggeberabnahme |
 | 1.x | Weitere verifizierte Profile/Plattformen, Jump-Hosts und optionales vorhandenes X11-Forwarding | Eigenes Feature-Gate und aktualisierte Kompatibilitätsmatrix |
 | 2.0+ | Verwaltete Grafikprovider, spätere Persistenz | Separater Build/Paket und explizite Sicherheits-/Isolationsabnahme |
+| 3.0 | IBM-Mainframe-Discovery; separat paketierter 3270/TN3270E-Prototyp | Genehmigter ADR, autorisierte Host-/Gerätefixtures, Block-Engine-Trennung und Sicherheitsnachweis |
+| 3.x+ | 1052-/2260-Profile oder weitere Familien erst nach Recherche; 5250 separat | Gerätespezifische Anforderungen, Evidenz und Auftraggeberfreigabe |
 
 ## 9. Risiken, offene Entscheidungen und Wartung
 
@@ -736,6 +762,7 @@ Vorschlag Nachweisdatei: `tests/evidence/<release>/<test-id>-<platform>.md` mit 
 | Performance oder CRT-Kosten | Gleiche Last messen und Optionen anhand gemessener Tradeoffs wählen |
 | X11 unterläuft lokale Isolation | Funktion aus, kontrollierte Provider/Zugangsdaten, unabhängige Isolationsbewertung; kein Release ohne Pflichtnachweis |
 | Umfangswachstum/Portierungsaufwand | Debian-Kern zuerst; neues Protokoll/Plattform braucht ADR, freigegebene Anforderungen und Tests |
+| Blockterminal in VT-Modell gezwängt | Separate 3270-Engine/Vertrag und Architekturtests; nur passende Sitzungs-/Präsentationsdienste teilen |
 
 Vor Programmierfreigabe: Auftraggeberreview beider Spezifikationen, VT100-Pflichtumfang, Referenzhardware und unterstütztes OS festlegen, vorgeschlagene Limits/Benchmarks abstimmen, Experimentumfang E-01–E-09 definieren und aktuelle Versionen geltender SASD-Standards bestimmen. Eigenbibliotheken entwerfen; externe Grundlagen nur nach Nachweisen und Freigabe. Vor X11-Aufnahme Bedrohungsmodell und Provider-Weitergabe-/Berechtigungsanforderungen separat evaluieren.
 
@@ -743,4 +770,4 @@ Beide Sprachversionen, Anforderungen, Umsetzung, Tests und Kompatibilitätsnachw
 
 ## 10. Referenzen
 
-[Lastenheft](REQUIREMENTS.de.md), [README](../README.de.md), [MIT-Lizenz](../LICENSE), SASD-UTE-Markt-und-Technologierecherche-2026_12_18.md (gespeicherte Recherche des Auftraggebers, besonders E-01–E-12). Technische Evaluationsquellen: [libvterm](https://www.leonerd.org.uk/code/libvterm/), [Contour](https://github.com/contour-terminal/contour), [Qt](https://www.qt.io/), [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/), [Tera Term](https://teratermproject.github.io/index-en.html), [Kermit 95](https://github.com/davidrg/ckwin), [DEC-Handbücher](https://bitsavers.org/pdf/dec/terminal/), [xterm-Sequenzen](https://invisible-island.net/xterm/ctlseqs/), [vttest](https://invisible-island.net/vttest/vttest.html), [OpenSSH](https://man.openbsd.org/ssh), [X.Org](https://www.x.org/), [Xwayland-Architektur](https://wayland.freedesktop.org/docs/book/Xwayland.html), [SPDX](https://spdx.dev/). Konkrete Releases und Dokumentation zum Evaluationszeitpunkt prüfen.
+[Lastenheft](REQUIREMENTS.de.md), [README](../README.de.md), [MIT-Lizenz](../LICENSE), SASD-UTE-Markt-und-Technologierecherche-2026_12_18.md (gespeicherte Recherche des Auftraggebers, besonders E-01–E-12). Technische Evaluationsquellen: [libvterm](https://www.leonerd.org.uk/code/libvterm/), [Contour](https://github.com/contour-terminal/contour), [SASD UI Toolkit](https://github.com/Robin-Goerlach/SASD-UI-Toolkit), [Qt](https://www.qt.io/), [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/), [Tera Term](https://teratermproject.github.io/index-en.html), [Kermit 95](https://github.com/davidrg/ckwin), [DEC-Handbücher](https://bitsavers.org/pdf/dec/terminal/), [xterm-Sequenzen](https://invisible-island.net/xterm/ctlseqs/), [vttest](https://invisible-island.net/vttest/vttest.html), [OpenSSH](https://man.openbsd.org/ssh), [X.Org](https://www.x.org/), [Xwayland-Architektur](https://wayland.freedesktop.org/docs/book/Xwayland.html), [IBM-3270-Einführung](https://www.ibm.com/docs/en/zos-basic-skills?topic=enhanced-introduction-3270-terminal), [RFC 2355](https://www.rfc-editor.org/rfc/rfc2355), [SPDX](https://spdx.dev/). Konkrete Releases und Dokumentation zum Evaluationszeitpunkt prüfen.

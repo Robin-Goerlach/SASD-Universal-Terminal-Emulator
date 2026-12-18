@@ -2,7 +2,7 @@
 
 [English](REQUIREMENTS.md) | Deutsch · [Pflichtenheft](FUNCTIONAL-SPECIFICATION.de.md)
 
-**Version:** 0.2 · **Stand:** 18.12.2026 · **Status:** Entwurf zur Freigabe
+**Version:** 0.3 · **Stand:** 18.12.2026 · **Status:** Entwurf zur Freigabe
 
 ## 1. Zweck und Status
 
@@ -39,7 +39,7 @@ Jede UTE-R-XX-ID ist unveränderlich. **M** (Muss für 1.0), **S** (Soll; Zurüc
 
 ## 5. Anforderungskatalog
 
-**Revision 0.2:** Eigenentwicklung unter MIT, Library-first und dünne Präsentation sind Auftraggebervorgaben. UTE-R-43–46 ergänzen die bestehenden IDs. Frühere Integrationspräferenz der Marktrecherche ersetzt; Referenzen nur Vergleich. Siehe [Architektur](ARCHITECTURE.de.md) und [Abhängigkeitsevaluation](DEPENDENCY-EVALUATION.de.md).
+**Revision 0.3:** SASD UI Toolkit wird bevorzugter GUI-Kandidat ohne Vorabfreigabe; gepflegte OS-/Distributionspakete dürfen ein dokumentiertes Gate durchlaufen; keine eigene SSH-Kryptografie; UTE-R-47–48 ergänzen GUI-Auswahl und die separat entworfene IBM-Mainframe-Familie für V3. **Revision 0.2:** Eigenentwicklung unter MIT, Library-first und dünne Präsentation sind Auftraggebervorgaben. UTE-R-43–46 ergänzen die bestehenden IDs. Frühere Integrationspräferenz der Marktrecherche ersetzt; Referenzen nur Vergleich. Siehe [Architektur](ARCHITECTURE.de.md) und [Abhängigkeitsevaluation](DEPENDENCY-EVALUATION.de.md).
 
 ### UTE-R-01
 
@@ -496,11 +496,31 @@ Dünne Präsentation: Buttons, Menüs, Tastenkürzel und alle UI-Aktionen rufen 
 
 **Priorität / Meilenstein:** M / 0.1
 
-Native OS- und Standardsprach-/Laufzeiteinrichtungen vor externen Funktionsbibliotheken bevorzugen. Framework-/Tool-/Prozessausnahmen separat freigeben. Gepflegte System-SSH-Fähigkeit statt eigener Kryptografie; falls keine sichere freigegebene Integration, zurückstellen.
+Native OS- und Standardsprach-/Laufzeiteinrichtungen vor externen Funktionsbibliotheken bevorzugen. Eine vom OS-Hersteller/der Distribution gepflegte und paketierte Fähigkeit darf bewertet werden; bloße Paketmanager-Verfügbarkeit ist keine Freigabe. Ein freigegebenes Systempaket wird Vendoring oder Laufzeitdownload vorgezogen. Framework-/Tool-/Prozessausnahmen separat freigeben. SSH muss eine freigegebene gepflegte Systemimplementierung verwenden; UTE entwickelt keine SSH-Kryptoprimitiven. Fehlt eine sichere freigegebene Integration, zurückstellen.
 
 **Abnahmekriterium:** Genehmigtes Abhängigkeitsregister dokumentiert Zweck, Version, Lizenz, Notwendigkeit, Distribution/Link-/Prozessmodell und Alternativen; keine neue Abhängigkeit ohne Gate.
 
 **Umsetzung und Test:** [UTE-S-46 / UTE-T-46](FUNCTIONAL-SPECIFICATION.de.md#ute-s-46)
+
+### UTE-R-47
+
+**Priorität / Meilenstein:** M / 0.1
+
+Auswahl der GUI-Grundlage: SASD UI Toolkit zuerst als bevorzugte Präsentationsgrundlage evaluieren. Es ist weder automatisch freigegeben noch als vollständig anzunehmen. Die Präsentation bleibt austauschbar und dünn; Domänen-/Anwendungs-/Bibliothekstargets kompilieren und testen ohne GUI-Toolkit. Qt oder ein anderes Framework ist nur dokumentierter Fallback/Ausnahme nach Vergleich und Auftraggeberfreigabe.
+
+**Abnahmekriterium:** Der Entscheidungsnachweis fixiert exakten SASD-UI-Toolkit-Commit/Release und belegt benötigte Widgets/Rendering, Tastatur/Barrierefreiheit, Zielplattformen, Paketierung, Sicherheitspflege, Lizenz/Herkunft und Headless-Abhängigkeitsgrenzen. Ein blockiertes/unzureichendes Toolkit blockiert nicht den Headless-Kern; jeder Fallback begründet seine Notwendigkeit.
+
+**Umsetzung und Test:** [UTE-S-47 / UTE-T-47](FUNCTIONAL-SPECIFICATION.de.md#ute-s-47)
+
+### UTE-R-48
+
+**Priorität / Meilenstein:** C / 3.0
+
+IBM-Mainframe-Terminalfamilie: eine separat entworfene V3 evaluieren, mit IBM 3270 über TN3270/TN3270E als erstem praktischen Kandidaten. Blockdatensätze, abgebildeter Bildschirmpuffer, Felder, AID-Tasten, EBCDIC-/Codepage-Behandlung und Geräteverhandlung dürfen nicht als VT-Escapestrom modelliert werden. Historische System/360-nahe IBM-1052-/2260-Unterstützung braucht eine eigene Studie; IBM 5250 eine eigene Umfangsentscheidung.
+
+**Abnahmekriterium:** Vor Implementierung definiert ein genehmigter ADR genaue Terminal-/Gerätetypen, Host-/Protokolltestumgebung, öffentliche Spezifikationen, Sicherheitsmodell und Kompatibilitätszusage. Prototyp/Tests belegen, dass die Blockterminal-Engine unabhängig von VT/xterm-Parsing ist und nur passende Anwendungs-/Sitzungs-/Präsentationsverträge teilt. Keine V3-Werbung ohne gerätespezifische Evidenz.
+
+**Umsetzung und Test:** [UTE-S-48 / UTE-T-48](FUNCTIONAL-SPECIFICATION.de.md#ute-s-48)
 
 ## 6. Abnahme, Nachweise und Änderungsverfahren
 
@@ -526,13 +546,16 @@ Jeder Nachweis enthält Anforderungs-/Test-ID, exakten Build/Commit, OS/Hardware
 | 1.0 | Installierbares Linux-Release, Performance-/Sicherheitsreview und Nachweispaket |
 | 1.x | Weitere Plattformen/Profile, X11-Forwarding über vorhandenes Display und Jump-Host-Evaluation |
 | 2.0 und später | Freigegebenes optionales verwaltetes X11; weitere Provider nach Evidenz |
+| 3.0 | Separat freigegebene Discovery der IBM-Mainframe-Familie und 3270/TN3270E-Prototyp; historische 1052/2260-Studie |
+| 3.x und später | Weitere Mainframe-Profile nur mit gerätespezifischer Evidenz; 5250 eigene Entscheidung |
 
-Offene Entscheidungen: genauer VT100-Konformitätsumfang und Geometrie; unterstützte Debian-Releases und Hardware; Eigenbibliotheks-API, genehmigte GUI-Grundlage und System-SSH; konkrete Hostschlüssel-Vertrauens-/Ablaufregeln; endgültige Last- und Ressourcenbudgets; CRT-Standards über den vorgeschlagenen modernen Standard hinaus; X11-Isolationsmodell; welche späteren Protokolle Entwicklung rechtfertigen. Durch dokumentierte Evaluation und Auftraggeberfreigabe klären; keine stillschweigenden Entscheidungen.
+Offene Entscheidungen: genauer VT100-Konformitätsumfang und Geometrie; unterstützte Debian-Releases und Hardware; Eigenbibliotheks-API, genehmigte GUI-Grundlage und System-SSH; konkrete Hostschlüssel-Vertrauens-/Ablaufregeln; endgültige Last- und Ressourcenbudgets; CRT-Standards über den vorgeschlagenen modernen Standard hinaus; X11-Isolationsmodell; welche späteren Protokolle Entwicklung rechtfertigen; genaue V3-IBM-Terminalfamilien, Hostzugang und Referenzsysteme. Durch dokumentierte Evaluation und Auftraggeberfreigabe klären; keine stillschweigenden Entscheidungen.
 
 ## 8. Quellen und Herkunft
 
 - [Repository-README](../README.de.md) (Basiscommit 1c13c16c4e563a2141ad76b090176edbe9a84496) und englisches Gegenstück; [MIT-Lizenz](../LICENSE).
 - SASD-UTE-Markt-und-Technologierecherche-2026_12_18.md (18.12.2026, Projektrecherche in den gespeicherten Dateien des Auftraggebers; hier nicht erneut veröffentlicht): Wettbewerber-/Referenztaxonomie, Abschnitt 11 Architekturoptionen, Abschnitt 12 Risiken/Lizenzen, Abschnitt 13 E-01–E-12 und Roadmap. Qualitative Recherche; keine Benchmarks oder Audits abgeschlossen.
+- [IBM-3270-Einführung](https://www.ibm.com/docs/en/zos-basic-skills?topic=enhanced-introduction-3270-terminal), [IBM-3270-Datenstrom](https://www.ibm.com/docs/en/zos-basic-skills?topic=terminal-3270-data-stream) und [RFC 2355 TN3270E](https://www.rfc-editor.org/rfc/rfc2355) sind Discovery-Quellen für UTE-R-48, keine Implementierungsevidenz.
 - [DEC-Handbücher](https://bitsavers.org/pdf/dec/terminal/), [xterm-Steuersequenzen](https://invisible-island.net/xterm/ctlseqs/), [vttest](https://invisible-island.net/vttest/vttest.html), [OpenSSH-Handbuch](https://man.openbsd.org/ssh), [X.Org](https://www.x.org/). Quellen zur späteren Verifikation, kein Nachweis bereits vorhandener UTE-Funktionen.
 - SASD Screen Design Philosophy, SASD Development Standard und SASD Negative Trust gemäß Projekt-README; detaillierte geltende Standards während 0.1 versionsfixiert referenzieren.
 

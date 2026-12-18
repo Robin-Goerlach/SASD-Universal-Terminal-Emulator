@@ -2,7 +2,7 @@
 
 [English](ARCHITECTURE.md) | Deutsch
 
-**Version:** 0.1 · **Date / Stand:** 2026-12-18 · **Status: Planungsentwurf zur Freigabe**
+**Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: Planungsentwurf zur Freigabe**
 
 ## 1. Architekturziele
 
@@ -116,6 +116,18 @@ Plan, nicht bereits existierende Ordner. Headless-Build und Abhängigkeitsrichtu
 | IProfileRepository | load/save/import/export validiertes Schema; atomare Writes |
 | ITrustService | Nachweise bewerten, Entscheidung anfragen, widerrufen, ablaufen; Default verweigern |
 | IGraphicsProvider | discover, authorize, start, stop eigener Displayressourcen |
+
+### 4.1 Entscheidung über die Präsentationsgrundlage
+
+Die stabile Grenze ist der Vertrag aus Anwendungsbefehlen und View-State, nicht ein GUI-Framework. SASD UI Toolkit wird zuerst evaluiert und ist bevorzugter Adapter, weil es SASD-eigen und bereits auf backendneutrale, headless-testbare Präsentation ausgerichtet ist. Präferenz ist keine Freigabe: exakten Commit/Release fixieren und benötigte Controls, Rendering, Eingabe, Barrierefreiheit, unterstützte Backends/Plattformen, Paketierung, Sicherheitspflege und Lizenz/Herkunft belegen. Unveröffentlichte oder unvollständige Plattformarbeit offen erfassen. Fehlt eine Pflichtfähigkeit, Headless-Anwendung erhalten und Qt-/nativen Fallback per ADR entscheiden, statt Frameworktypen oder Fachlogik nach innen dringen zu lassen.
+
+Ein Paket des OS-Herstellers/der Distribution ist ein Bezugsweg, keine Architekturentscheidung. Freigegebene Pakete werden Vendoring/automatischen Downloads vorgezogen; genaue Paketversion, Supportdauer, transitive/Laufzeitabhängigkeiten, Updateverantwortung, Offline-Build und Weitergabe kommen dennoch ins Abhängigkeitsregister. SSH ist eine besondere Grenze: UTE besitzt Prozessüberwachung und typisierte Trust-/Auth-Ergebnisse, eine freigegebene gepflegte System-SSH-Implementierung besitzt Protokoll/Kryptografie.
+
+### 4.2 IBM-Mainframe-Familie in Version 3
+
+Die vorgeschlagene 3270-Familie ist blockorientiert und erhält eine Schwester-Engine statt eines weiteren VT-Profils in `ITerminalEngine`. Ein Vertrag nach Art `IBlockTerminalSession` liefert unveränderliche Snapshots des abgebildeten Puffers, Felder, Cursor, Status und typisierte AID-Eingabe. Ein SASD-eigenes 3270-Paket parst Befehle/Orders/Adressen und konvertiert explizite EBCDIC-Codepages. Ein TN3270/TN3270E-Transportcodec übernimmt Telnet-Verhandlung, EOR-Record-Framing, Terminal-/Geräte-/LU-/Funktionsverhandlung und TN3270E-Header-/Statusbehandlung. Grenzen, Generationsmarker und Wirkungsvermittlung bleiben gemeinsame Architekturregeln.
+
+Gemeinsam sein dürfen Anwendungsfälle, Profilspeicher, Sitzungsidentität/-lebenszyklus, Diagnose, Policy und Präsentations-View-Models. VT/xterm-Tokenizer, Stromrastersemantik und TERM-/terminfo-Deklaration werden nicht automatisch geteilt. IBM-1052-/2260-Recherche ist von 3270 getrennt; 5250 braucht einen eigenen späteren ADR. Version 3 beginnt erst nach freigegebenem Discovery-ADR und autorisierter Referenzumgebung.
 
 ## 5. Nebenläufigkeit, Lebenszyklus und Speicherung
 

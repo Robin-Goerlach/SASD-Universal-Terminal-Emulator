@@ -2,7 +2,7 @@
 
 [English](SECURITY.md) | Deutsch
 
-**Version:** 0.1 · **Date / Stand:** 2026-12-18 · **Status: Planungsentwurf zur Freigabe**
+**Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: Planungsentwurf zur Freigabe**
 
 ## 1. Auftrag und Grenzen
 
@@ -79,8 +79,12 @@ Diagnosemetadaten-Allowlist, kein Terminalstrom/Secrets; Remote-/Kindprozessfehl
 
 SSH-Forwarding über vorhandenes X-Display nur Opt-in, authentifiziertes Display, untrusted Modus bevorzugt soweit unterstützt; keine vollständige Isolation. Trusted explizite informierte begrenzte Akzeptanz. Managed Server separat überwachter Prozess, getrennte Displaycredentials/Sockets/Instanzen je Domäne soweit möglich und OS-Isolationsbewertung. Keine breite xhost-Freigabe oder öffentliche X11-Listener. Clipboard-/Fokus-/Eingabepolicy definieren, Autorisierung entziehen/eigenen Server beim Schließen stoppen. Separate Instanz allein kein Isolationsnachweis; domänenübergreifenden Verweigerungstest fordern, sonst sperren. XDMCP später nur freigegebenes isoliertes Netz; kein Standardlistener.
 
+### 7.1 Legacy-Mainframe-Transportgrenze (Version 3)
+
+TN3270/TN3270E liefert Terminal-Record-Semantik, aber nicht von selbst moderne Vertraulichkeit oder Serverauthentifizierung. Hostidentität, DNS/Routing, jedes ausgehandelte Gerät/LU und alle empfangenen Records bleiben unvertraut. Klartextnutzung erfordert dieselbe explizite Warnung je Profil und isolierte Netzpolicy wie Telnet; wenn die Zielumgebung es unterstützt, einen separat freigegebenen geschützten Tunnel bevorzugen, ohne eigene Kryptografie zu erfinden. Niemals „sicheres 3270“ allein wegen TN3270E behaupten. Recordlänge, abgebildeten Puffer, Felder, Codepage-Konvertierung und Verhandlungszustand begrenzen; fehlerhafte Orders/Adressen/Header/Status werden typisierte Protokollfehler, nie lokale Wirkungen. AID-Tasten und Einfügen sind ausgehende Aktionen und durchlaufen Ziel-/Generationsbestätigung. Kein automatischer Reconnect, Credential-Replay oder wiederholte AID-Aktion.
+
 ## 8. Lieferkette und Abnahme
 
 MIT-Eigencode; keine kopierte/übersetzte Implementierung; dokumentierte Herkunft und versionsspezifisches Abhängigkeitsgate; SBOM, Notices und tatsächlich verlinkte/verteilte Dateien prüfen. Eigencode reduziert manche Rechtsrisiken, garantiert keine rechtliche Freigabe. Releaseblocker: ungelöste unautorisierte Wirkung, Trust-Bypass, Secret-Leck, sitzungsübergreifender Write, kritischer Parser-/Ressourcenfehler oder fehlender Pflichtnachweis. Soweit möglich unabhängig reviewen; SHA, Test-ID, Umgebung, Soll/Ist, Status und Restrisiko erfassen. Schwachstellen: bereinigte Reproduktion privat sichern, bewerten, Regressionstest/Fix und verifizieren; Sicherheitsmeldekanal vor Release festlegen. Keine erfundene SLA oder Kontaktstelle.
 
-Offene Entscheidungen: Umfang/Ablauf/Widerruf, gepflegte SSH-Integration, Gerätehinweise, Credential-/Toolkit-Ausnahmen, Ressourcenlimits, Mitschnittpfade und X11-Bedrohung/OS-Isolation. Funktion stoppen, falls Voraussetzungen nicht nachweisbar.
+Offene Entscheidungen: Umfang/Ablauf/Widerruf, gepflegte SSH-Integration, Gerätehinweise, Credential-/Toolkit- und Systempaketausnahmen, Ressourcenlimits, Mitschnittpfade und X11-Bedrohung/OS-Isolation. Funktion stoppen, falls Voraussetzungen nicht nachweisbar.

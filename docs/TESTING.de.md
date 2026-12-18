@@ -2,11 +2,11 @@
 
 [English](TESTING.md) | Deutsch
 
-**Version:** 0.1 · **Date / Stand:** 2026-12-18 · **Status: Planungsentwurf zur Freigabe**
+**Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: Planungsentwurf zur Freigabe**
 
 ## 1. Qualitätsziele
 
-Verhalten nachweisen, nicht Codeumfang oder Screenshots. Jedes UTE-R mit UTE-S und UTE-T im [Pflichtenheft](FUNCTIONAL-SPECIFICATION.de.md) verknüpft. Alle 46 Abnahmetests geplant, nicht ausgeführt. Bibliotheken, Domäne und Anwendung ohne GUI/Display testbar; Business-Tests rufen dieselben Methoden wie Buttons auf. Dieses Dokument ergänzt Unterfälle/Nachweisregeln, keine neuen Anforderungs-IDs. Soweit möglich unabhängige Verifikation.
+Verhalten nachweisen, nicht Codeumfang oder Screenshots. Jedes UTE-R mit UTE-S und UTE-T im [Pflichtenheft](FUNCTIONAL-SPECIFICATION.de.md) verknüpft. Alle 48 Abnahmetests geplant, nicht ausgeführt. Bibliotheken, Domäne und Anwendung ohne GUI/Display testbar; Business-Tests rufen dieselben Methoden wie Buttons auf. Dieses Dokument ergänzt Unterfälle/Nachweisregeln, keine neuen Anforderungs-IDs. Soweit möglich unabhängige Verifikation.
 
 ## 2. Testebenen
 
@@ -32,7 +32,7 @@ Generierte Buildoutputs nicht in Git. Tatsächliche Befehle, Exit, Toolchain, Ve
 
 ## 3. Fixtures und Sollzustand
 
-Vorgesehene Ordner tests/fixtures/{vt,ansi,xterm,telnet,unicode,security,profiles}, tests/integration/{memory,serial,pty,tcp,telnet,ssh}, tests/conformance, tests/fuzz, tests/hardware, tests/evidence und Bibliothekstests; app/application/tests sowie app/presentation/tests separat. Fixture erfasst Quelle/Spezifikation/Version oder eigenes Szenario, ID, UTE-T, Profil/Geometrie/Locale, Startzustand, Bytefluss hex/erzeugte Notation, Teilungen, Sollraster (Codepoints/Attribute/Breitflags), Cursor, Modi, Antworten, typisierte Nebenwirkungsanfragen und Resultat. Expliziter Reset. Soll unabhängig aus Spezifikation ableiten; logischen Bildschirm unabhängig vom Screenshot prüfen. Gesamten Strom, jede Teilung kurzer Fälle, deterministisch gesäte Teilung langer, fehlerhafte/überlange Fälle und Abbruch. Regression minimieren/Herkunft sichern. Keine fremden Fixtures/Code kopieren; Referenzprogramme Black-Box-Vergleich und bei Spezifikationswiderspruch nicht normativ.
+Vorgesehene Ordner tests/fixtures/{vt,ansi,xterm,telnet,unicode,security,profiles,mainframe/3270}, tests/integration/{memory,serial,pty,tcp,telnet,ssh}, tests/conformance, tests/fuzz, tests/hardware, tests/evidence und Bibliothekstests; app/application/tests sowie app/presentation/tests separat. Fixture erfasst Quelle/Spezifikation/Version oder eigenes Szenario, ID, UTE-T, Profil/Geometrie/Locale, Startzustand, Bytefluss hex/erzeugte Notation, Teilungen, Sollraster (Codepoints/Attribute/Breitflags), Cursor, Modi, Antworten, typisierte Nebenwirkungsanfragen und Resultat. Expliziter Reset. Soll unabhängig aus Spezifikation ableiten; logischen Bildschirm unabhängig vom Screenshot prüfen. Gesamten Strom, jede Teilung kurzer Fälle, deterministisch gesäte Teilung langer, fehlerhafte/überlange Fälle und Abbruch. Regression minimieren/Herkunft sichern. Keine fremden Fixtures/Code kopieren; Referenzprogramme Black-Box-Vergleich und bei Spezifikationswiderspruch nicht normativ.
 
 ## 4. Abnahmeabdeckung
 
@@ -51,12 +51,18 @@ Vorgesehene Ordner tests/fixtures/{vt,ansi,xterm,telnet,unicode,security,profile
 | T-30–33,40–41 | Last, sauberes Paket, Profil-/Plattformmatrizen, Apps und Dokuparität | Belege deklarierter Fähigkeiten/Schwellen |
 | T-34–37 | später fehlender X-Server, Domänenauth, Absturz, Listener/Persistenz | unautorisierter Zugriff verweigert; Kern unabhängig |
 | T-38–39,43–44,46 | Herkunft/NOTICE/SBOM, sauberer Build, unabhängige Targets, Graphkanten, Abhängigkeitsaudit | Eigencode, keine ungenehmigte Lib, Headless-Beleg |
+| T-47 | fixierter SASD-UI-Toolkit-Adapter, Control-Dispatch, Headless-Graph und Fähigkeits-/Fallbackentscheidung | bevorzugter Kandidat belegt; kein Toolkit-/Fachlogikleak in Kern |
+| T-48 | spätere 3270/TN3270E-Records/EOR, Felder, AID, Codepages, Verhandlung, fehlerhafte/begrenzte Eingabe und Parsergraph | korrekte Blocksemantik, keine VT-Parserkopplung, ehrliche Gerätematrix |
 
 Tabelle kürzt UTE-T-IDs ab, Pflichtenheft normativ. Status NOT TESTED bis tatsächlicher Test.
 
 ### 4.1 Anwendungstests dünner Präsentation
 
 Fake-Transport, Repository, Trust, Credential-Speicher, Uhr, Prozessrunner, Nebenwirkungssink und Ereignisrekorder injizieren. Controller ohne GUI erzeugen. Ungültiges Profil speichern → Feldfehler/null Writes; gültig → ein Write. Legacy-Connect → offene Risikofreigabe, null Socket vor Zustimmung. SSH unbekannt/Konflikt → typisierte Anfrage/Ablehnung; keine interaktive Shell vor Verifikation. Mehrzeiliges Paste → offene Freigabe für Ziel/Inhalt/Generation; Abbruch, Fokuswechsel oder Reconnect → null Bytes. Zwei Sitzungen verwoben → unabhängige Snapshots und nur Ziel erhält Eingabe. Späte Callbacks alter Generation ignorieren. GUI-Smoke nutzt Spy-Anwendung: Button, Menü, Tastatur delegieren identische Methode mit typisierten Args. UI stellt dar/erfasst, entscheidet nicht. Targetgraph/Includes mechanisch prüfen; Anwendung ohne GUI bauen. Bestandener Widget-Test ersetzt keinen Headless-Business-Test.
+
+### 4.2 Zukünftige IBM-Blockterminaltests
+
+V3-Fixtures werden unabhängig aus öffentlichen IBM-/RFC-Spezifikationen abgeleitet und verwenden Record-Sollzustände statt VT-Bildschirmstromerwartungen. Telnet-/TN3270E-Verhandlung getrennt von 3270-Datenrecords erfassen; Positionen des abgebildeten Puffers, Feldattribute/-schutz, Cursor, AID und exakte codierte Antworten prüfen. Jede Teilung kurzer Records, fehlendes/doppeltes EOR, ungültige Adresse/Order/Header, nicht unterstützte Funktion/Gerät, maximale ausgehandelte Größen, Codepagefehler, Abbruch und Reconnect ohne Replay testen. Referenzhosts/-emulatoren ausdrücklich autorisieren/fixieren; beobachtete Kompatibilität erweitert nicht automatisch die deklarierte Gerätematrix. Historische 1052/2260 und 5250 brauchen eigene Fixtures/Anforderungen.
 
 ## 5. Konformität, Barrierefreiheit und Hardware
 

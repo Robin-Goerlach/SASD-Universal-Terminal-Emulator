@@ -19,7 +19,7 @@ SASD Universal Terminal Emulator ist als modulare, plattformübergreifende Anwen
 - [Lastenheft](docs/REQUIREMENTS.de.md) ([English](docs/REQUIREMENTS.md))
 - [Pflichtenheft](docs/FUNCTIONAL-SPECIFICATION.de.md) ([English](docs/FUNCTIONAL-SPECIFICATION.md))
 
-Planungsentwürfe zur Freigabe; Lasten-/Pflichtenheft Version 0.2, ergänzende Dokumente Version 0.1. Keine Implementierungsfreigabe oder verifizierte Funktionen.
+Planungsentwürfe zur Freigabe; Lasten-/Pflichtenheft Version 0.3, ergänzende Dokumente Version 0.2. Keine Implementierungsfreigabe oder verifizierte Funktionen.
 
 - [Softwarearchitektur](docs/ARCHITECTURE.de.md) ([English](docs/ARCHITECTURE.md))
 - [Sicherheitsarchitektur](docs/SECURITY.de.md) ([English](docs/SECURITY.md))
@@ -113,6 +113,12 @@ Vorgesehen ist ein optionales grafisches Terminalsubsystem:
 
 Bestehende Technologien wie X.Org, Xephyr, Xwayland, Cygwin/X, VcXsrv und XQuartz sind Evaluationskandidaten; sie sind noch nicht integriert oder als Abhängigkeiten festgelegt. Der X-Server soll als separat überwachter Prozess mit definiertem Lebenszyklus und definierter Sicherheitsgrenze laufen. Die vollständige Eigenentwicklung einer X11-Protokollimplementierung ist keine Anforderung. XDMCP wäre bei einer eventuellen Unterstützung auf freigegebene historische Netze zu beschränken. VNC und RDP sind mögliche zukünftige Erweiterungen, keine Zusagen für die anfängliche Roadmap.
 
+## 5.1 IBM-Mainframe-Terminals (Kandidat für Version 3)
+
+IBM-Mainframe-Terminals sind eine wertvolle spätere Erweiterung, aber nicht einfach ein weiteres VT-Profil. Der erste praktische V3-Kandidat ist die 3270-Familie über TN3270/TN3270E: blockorientierte Datensätze, ein abgebildeter Bildschirmpuffer, geschützte/ungeschützte Felder, Attention-Identifier-Tasten und EBCDIC-/Codepage-Konvertierung erfordern eine eigene SASD-Engine und einen eigenen Transportcodec. UTE darf Sitzungsverwaltung, Policy, Diagnose und die dünne Präsentationsgrenze gemeinsam nutzen, aber keine unpassende VT-Parsersemantik übernehmen.
+
+„System/360-Terminal“ bleibt zunächst ein Forschungsoberbegriff statt einer vorschnellen Kompatibilitätszusage. Historisch passende Geräte wie IBM 1052-Konsole und IBM 2260-Anzeige benötigen eigene Quellenstudien und Profile. IBM 5250 ist technisch eigenständig und nicht automatisch enthalten. Version 3 beginnt mit Discovery-/ADR-Gate; derzeit gibt es weder Implementierung noch Kompatibilitätsversprechen.
+
 ## 6. Vorgeschlagene modulare Architektur
 
 ```text
@@ -144,7 +150,7 @@ Architektonische Abgrenzungen:
 - **Plattformabstraktion:** betriebssystemspezifische APIs kapseln, damit der portable Kern testbar bleibt.
 - **Konfiguration und Diagnose:** versionierte Profilschemata, begrenzte Protokollierung, sichere Standardeinstellungen und hilfreiche Fehlermeldungen.
 
-Library-first: SASD-eigener gemeinsamer Terminalkern und unabhängige DEC-VT-/xterm-Bibliotheken unter MIT; vorhandene Engines wie libvterm und Contour nur Referenz. Kohärente Transport-/Session-/Hilfsbibliotheken, später mögliche Ausgliederung. Präsentationshandler rufen ausschließlich Anwendungsmethoden auf; Fachlogik und Validierung ohne GUI testbar. Siehe [Architektur](docs/ARCHITECTURE.de.md).
+Library-first: SASD-eigener gemeinsamer Terminalkern und unabhängige DEC-VT-/xterm-Bibliotheken unter MIT; vorhandene Engines wie libvterm und Contour nur Referenz. Eine spätere IBM-Mainframe-Familie erhält eine eigene Blockterminal-Engine, statt in den VT-Bytestromparser gezwängt zu werden. Kohärente Transport-/Session-/Hilfsbibliotheken, später mögliche Ausgliederung. Präsentationshandler rufen ausschließlich Anwendungsmethoden auf; Fachlogik und Validierung ohne GUI testbar. Siehe [Architektur](docs/ARCHITECTURE.de.md).
 
 ## 7. SASD Screen Design Philosophy
 
@@ -185,7 +191,7 @@ Alle entfernten Eingaben, Terminal-Steuersequenzen, Verbindungsprofile und exter
 | Weiteres Linux-Ziel | ARM64/Raspberry Pi, abhängig von Paketierungs- und Hardwaretests |
 | Spätere Plattformen | Windows und macOS über Plattformadapter |
 | Kernsprache | C++20 |
-| Desktop-Framework | Offen; Qt 6 nur Ausnahmekandidat nach Freigabe |
+| Desktop-Framework | SASD UI Toolkit als bevorzugter Erstkandidat, vorbehaltlich Release-/Reifenachweis, Plattform-, Sicherheits-, Paketierungs- und Headless-Grenzen; Qt 6 bleibt Ausnahme-/Fallbackkandidat |
 | Build-System | CMake |
 | Serielle Kommunikation | Eigener Adapter über native OS-APIs; Qt Serial Port keine Freigabe |
 | Terminalengine | SASD-Eigenbibliotheken: gemeinsamer Kern, VT, xterm |
@@ -193,7 +199,7 @@ Alle entfernten Eingaben, Terminal-Steuersequenzen, Verbindungsprofile und exter
 | Lokale Terminals | POSIX PTY; später Windows ConPTY |
 | Testinfrastruktur | CTest und geeignetes C++-Testframework; vttest und Protokolltestdaten |
 
-Eigenentwicklung und dünne Präsentation sind Auftraggebervorgaben; Toolchain, GUI-Grundlage und externe Fähigkeiten bleiben Evaluationskandidaten. Keine Fremdkomponente ohne dokumentierte Ausnahmefreigabe, siehe [Abhängigkeitsevaluation](docs/DEPENDENCY-EVALUATION.de.md).
+Eigenentwicklung und dünne Präsentation sind Auftraggebervorgaben. Vom OS-Hersteller oder der Distribution gepflegte Pakete dürfen vorgeschlagen werden, doch Verfügbarkeit ist keine Freigabe: konkrete Version, Lizenz, Sicherheitspflege, transitive Abhängigkeiten sowie Offline-/Installationsverhalten durchlaufen weiterhin das Gate. Freigegebene Systempakete werden Vendoring oder versteckten Downloads vorgezogen. Keine Fremdkomponente ohne dokumentierte Freigabe, siehe [Abhängigkeitsevaluation](docs/DEPENDENCY-EVALUATION.de.md).
 
 ## 10. Entwicklungsroadmap
 
@@ -211,7 +217,9 @@ Eigenentwicklung und dünne Präsentation sind Auftraggebervorgaben; Toolchain, 
 | 1.0 | Dokumentierte, paketierte und getestete Linux-Version des Zeichenterminals |
 | 1.x | Weitere Profile, Plattformarbeit und grundlegendes X11-Forwarding |
 | 2.0 | Optionale verwaltete X-Server-Integration und grafische Sitzungen |
-| 2.x / später | Breitere Plattformunterstützung, weitere historische Kompatibilität und Evaluation persistenter grafischer Sitzungen |
+| 2.x / später | Breitere Plattformunterstützung und Evaluation persistenter grafischer Sitzungen |
+| 3.0 | Separat gegatete IBM-Mainframe-Terminalfamilie: 3270/TN3270E als erster Kandidat; historische System/360-Konsolen-/Displaystudie |
+| 3.x / später | Weitere Mainframe-Profile wie 1052/2260 erst nach Recherche; 5250 bleibt eigene Entscheidung |
 
 Meilensteine sind Planungsziele, keine Veröffentlichungstermine oder Garantien. Jede Iteration soll getestete Funktionen liefern; Fortschritt wird anhand unterstützter Anwendungsfälle und verifizierten Verhaltens gemessen, nicht am Codeumfang.
 

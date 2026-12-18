@@ -2,11 +2,11 @@
 
 [English](DEPENDENCY-EVALUATION.md) | Deutsch
 
-**Version:** 0.1 · **Date / Stand:** 2026-12-18 · **Status: Evaluationsplan, keine Abhängigkeitsfreigabe**
+**Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: Evaluationsplan, keine Abhängigkeitsfreigabe**
 
 ## 1. Auftraggeberentscheidung
 
-Die Forschungspräferenz libvterm/Contour ist ersetzt: SASD-Funktionscode wird unabhängig unter MIT entwickelt. Fremde Engines sind auch bei permissiver Lizenz keine Integrationsoption. Nicht kopieren, forken, umbenennen, übersetzen, mit KI paraphrasieren oder strukturell nachbauen. Eigene Bibliotheken und native OS-/Standardsprachfunktionen bevorzugen. Eigenentwicklung reduziert Herkunftsrisiken, garantiert keine Rechtssicherheit. Keine eigene Kryptografie, eigener Compiler oder eigenes OS; sichere gepflegte Grundlage separat freigeben, sonst Funktion zurückstellen. Qt, SSH, X11 und Testtools keine implizite Freigabe.
+Die Forschungspräferenz libvterm/Contour ist ersetzt: SASD-Funktionscode wird unabhängig unter MIT entwickelt. Fremde Engines sind auch bei permissiver Lizenz keine Integrationsoption. Nicht kopieren, forken, umbenennen, übersetzen, mit KI paraphrasieren oder strukturell nachbauen. Eigene Bibliotheken und native OS-/Standardsprachfunktionen bevorzugen. Eigenentwicklung reduziert Herkunftsrisiken, garantiert keine Rechtssicherheit. Keine eigene Kryptografie, eigener Compiler oder eigenes OS; sichere gepflegte Grundlage separat freigeben, sonst Funktion zurückstellen. SASD UI Toolkit ist bevorzugter GUI-Kandidat, aber nicht implizit freigegeben; Qt bleibt Fallback/Referenz. SSH, X11 und Testtools keine implizite Freigabe. OS-Hersteller-/Distributionspaketierung verbessert Update-/Herkunftsoptionen, ist aber keine Lizenz-/Sicherheits-/Fähigkeitsfreigabe. Nach Freigabe Systempaket statt Vendoring/Laufzeitdownload.
 
 ## 2. Klassifizierung und Verfahren
 
@@ -37,7 +37,8 @@ Aus Marktrecherche 18.12.2026; qualitative Vorauswahl, keine aktuelle versionssp
 | QTermWidget / VTE / xterm.js | Verhalten, GUI-Kopplung und Ressourcen | keine Integration; Lizenzklasse keine Freigabe |
 | WindTerm / MobaXterm / SecureCRT / ZOC / cool-retro-term | UI-Abläufe und CRT-Darstellung | nur Ideen/eigener Entwurf, keine proprietären Assets kopieren |
 | [vttest](https://invisible-island.net/vttest/vttest.html), terminal apps | Konformität und Praxistests | separate Testtools nach Prüfung; eigene Fixtures |
-| Qt 6 / Qt Serial Port | portabler GUI-Kandidat/Serial-API | Ausnahmekandidat, nicht genehmigt; natives Serial bevorzugt |
+| [SASD UI Toolkit](https://github.com/Robin-Goerlach/SASD-UI-Toolkit) | bevorzugter SASD-eigener Präsentationskandidat; backendneutrale/Headless-Richtung | exakten Commit/Release und aktuelle Plattform-/Backendvollständigkeit bewerten; keine automatische Freigabe |
+| Qt 6 / Qt Serial Port | GUI-Fallback/Referenz und Serial-API | Ausnahmekandidat nur bei fehlender Pflichtfähigkeit des bevorzugten Wegs; natives Serial bevorzugt |
 | POSIX PTY / termios / sockets | native Shell-, Serial- und TCP-Grundlagen | Plattform-API-Richtung; genaue Versionen prüfen |
 | [OpenSSH](https://man.openbsd.org/ssh) executable | gepflegte SSH-Fähigkeit, Hostprüfung/Forwarding | separater Prozesskandidat; Sicherheits-/Freigabegate |
 | libssh / libssh2 | Schnittstellen/Grenzen vergleichen | Linking nicht geplant; keine implizite Ausnahme |
@@ -58,7 +59,7 @@ Je Klasse 0 unakzeptabel, 1 schwach, 2 ausreichend, 3 stark, U unverifiziert, nu
 | E-04 | DEC-Handbücher, xterm-Doku, vttest, Tera Term/Kermit | freigegebenes Manifest und Sollbytes/-tasten |
 | E-05 | natives Serial vs Alternativen, realer Loopback | Hardware- und Verweigerungs-/Hotplug-Ergebnis |
 | E-06 | System-SSH über eigenen Prozessadapter | Identitäts-/Auth-/Abbruchnachweis; sonst zurückstellen |
-| E-07 | native/eigene UI-Option, Qt Widgets/Quick Ausnahmekandidaten | Lizenz, Barrierefreiheit, Rendering und Headless-Nachweis; Freigabe |
+| E-07 | fixiertes SASD UI Toolkit zuerst; nativer/Qt-Fallback nur begründet | Release/Reife, Plattform/Backend, Lizenz/Herkunft, Barrierefreiheit, Rendering, Paketierung, Sicherheitspflege und Headless-Nachweis; Freigabe |
 | E-08 | eigene CRT-Themes | protokollunabhängig, Kontrast/DPI/Ressourcentests |
 | E-09 | eigener Parser/Codec Fuzz/Limits | kein ungelöster Absturz/Bypass |
 | E-10 | später vorhandenes Display/Managed Provider Isolation | separate Freigabe und Domänen-Negativtests |
@@ -67,6 +68,8 @@ Je Klasse 0 unakzeptabel, 1 schwach, 2 ausreichend, 3 stark, U unverifiziert, nu
 
 ## 5. Register und Review
 
-Pro Kandidat ID/Klasse, Name, exakte URL/Version/Hash, Maintainer, Zweck, Alternativen eigen/nativ, Lizenzdateien/SPDX, Dateien/transitive Abhängigkeiten, Linking-/Prozess-/Distributionsmodell, Notices/Quellpflichten, Herkunft, Sicherheitspflege, Plattform, E-/UTE-T-ID, Nachweis, Entscheidung, Freigebender/Datum, Review-/Ablaufbedingung, Rückbauplan. Separat Herkunft der eigenen Module, Beitrag, Spezifikationsquelle und unabhängige Tests erfassen. Proposed → Investigating → Approved (konkrete Version/Umfang) oder Reference-only/Rejected → Review/Retired. Unknown blockiert Einbau. Keine automatischen Fetches/Vendoring/Submodules/Paketinstallationen. Labortoolnutzung keine Distributionsfreigabe; separater Prozess keine pauschale Lizenzbefreiung. SBOM tatsächlicher verlinkter/verteilter Dateien, nicht Wunschliste. Fremdes Werk nie als MIT umdeklarieren.
+Pro Kandidat ID/Klasse, Name, exakte URL/Version/Hash, Maintainer, Zweck, Alternativen eigen/nativ, Lizenzdateien/SPDX, Dateien/transitive Abhängigkeiten, Linking-/Prozess-/Distributionsmodell, Notices/Quellpflichten, Herkunft, Sicherheitspflege, Plattform, E-/UTE-T-ID, Nachweis, Entscheidung, Freigebender/Datum, Review-/Ablaufbedingung, Rückbauplan. Separat Herkunft der eigenen Module, Beitrag, Spezifikationsquelle und unabhängige Tests erfassen. Proposed → Investigating → Approved (konkrete Version/Umfang) oder Reference-only/Rejected → Review/Retired. Unknown blockiert Einbau. Keine automatischen Fetches/Vendoring/Submodules/Paketinstallationen. Paketmanager-Verfügbarkeit allein genehmigt keine Nutzung; Repository/Hersteller, exaktes Paket/Version, Signatur-/Updatekanal, Supportdauer, transitive/Laufzeitdateien und reproduzierbares Offline-Buildverhalten erfassen. Labortoolnutzung keine Distributionsfreigabe; separater Prozess keine pauschale Lizenzbefreiung. SBOM tatsächlicher verlinkter/verteilter Dateien, nicht Wunschliste. Fremdes Werk nie als MIT umdeklarieren.
+
+Zukünftige V3-Spezifikationsquellen: [IBM-3270-Einführung](https://www.ibm.com/docs/en/zos-basic-skills?topic=enhanced-introduction-3270-terminal), [IBM-3270-Datenstrom](https://www.ibm.com/docs/en/zos-basic-skills?topic=terminal-3270-data-stream), [RFC 2355 TN3270E](https://www.rfc-editor.org/rfc/rfc2355). Sie sind Anforderungs-/Testreferenzen, keine Quellcodeabhängigkeiten oder Kompatibilitätsbeweise. Historische 1052/2260 und 5250 brauchen eigene Quellenevaluationen.
 
 Quellen: [README](../README.de.md), [Architektur](ARCHITECTURE.de.md), [Sicherheit](SECURITY.de.md), [DEC-Handbücher](https://bitsavers.org/pdf/dec/terminal/), [xterm-Steuersequenzen](https://invisible-island.net/xterm/ctlseqs/), [SPDX](https://spdx.dev/), SASD-UTE-Markt-und-Technologierecherche-2026_12_18.md (gespeicherte Recherche, Abschnitte 11–14). Keine externen Komponenten freigegeben; tatsächliche Lizenzprüfungen, Experimente, Scores offen.

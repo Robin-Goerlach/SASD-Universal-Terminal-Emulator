@@ -2,7 +2,7 @@
 
 English | [Deutsch](SECURITY.de.md)
 
-**Version:** 0.1 · **Date / Stand:** 2026-12-18 · **Status: design draft for approval**
+**Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: design draft for approval**
 
 ## 1. Mandate and limits
 
@@ -79,8 +79,12 @@ Diagnostic metadata allowlist, no terminal stream or secrets; sanitize remote/ch
 
 Existing X display SSH forwarding only opt-in, authenticated display, untrusted mode preferred where supported; not complete isolation. Trusted mode explicit informed scoped acceptance. Managed server separately supervised process, distinct display credentials/sockets/instances per domain where feasible and OS-level isolation assessment. No broad xhost grant or public X11 listener. Define clipboard/focus/input policies and revoke authorization/stop owned server on close. Separate instance alone not proof of isolation; require cross-domain denial test, otherwise block. XDMCP later only approved isolated network; no default listener.
 
+### 7.1 Legacy mainframe transport boundary (version 3)
+
+TN3270/TN3270E provides terminal record semantics, not modern confidentiality or server authentication by itself. Treat host identity, DNS/routing, every negotiated device/LU and all received records as untrusted. Cleartext use requires the same explicit per-profile warning and isolated-network policy as Telnet; prefer an independently approved protected tunnel where the target environment supports one, without inventing cryptography. Never advertise “secure 3270” merely because TN3270E is used. Bound record length, mapped buffer, fields, code-page conversion and negotiation state; malformed orders/addresses/header/status become typed protocol failures, never local effects. AID keys and paste are outbound actions and pass target/generation confirmation policy. No automatic reconnect, credential replay or repeated AID action.
+
 ## 8. Supply chain and acceptance
 
 Own MIT code; no copied/translated implementation; documented source provenance and version-specific dependency gate; SBOM, notices, actual linked/shipped files reviewed. Own code reduces some rights risks, does not guarantee legal clearance. Release blockers: any unresolved unauthorized effect, trust bypass, secret leakage, cross-session write, critical parser/resource safety fault or missing mandatory proof. Review independently where possible; record SHA, test ID, environment, expected/actual, status and residual limitation. Vulnerability handling: preserve sanitized reproduction privately, assess, fix with regression test and verify; establish security reporting channel before release. No fabricated SLA or contact.
 
-Open decisions: exact scope/expiry/revocation, maintained SSH integration, serial identity hints, credential/toolkit exceptions, resource limits, transcript location and X11 threat/OS isolation. Stop feature if prerequisites cannot be demonstrated.
+Open decisions: exact scope/expiry/revocation, maintained SSH integration, serial identity hints, credential/toolkit and system-package exceptions, resource limits, transcript location and X11 threat/OS isolation. Stop feature if prerequisites cannot be demonstrated.

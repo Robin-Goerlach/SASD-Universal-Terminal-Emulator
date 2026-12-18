@@ -2,7 +2,7 @@
 
 English | [Deutsch](AGENTS.de.md)
 
-**Version:** 0.1 · **Date:** 2026-12-18 · **Scope:** entire repository
+**Version:** 0.2 · **Date:** 2026-12-18 · **Scope:** entire repository
 
 ## 1. Authority and scope
 
@@ -14,10 +14,11 @@ Read [README](README.md), [requirements](docs/REQUIREMENTS.md), [system specific
 
 - SASD owns original MIT feature code. Do not copy, fork, translate, paraphrase or reconstruct another implementation or proprietary UI/assets; don't ingest external code as generation material. Use standards, behavioral references and own independent specs/fixtures. Permitted conceptual source study documented and separated from implementation where feasible.
 - Library-first: own common terminal core, independent DEC VT and xterm-profile libraries, reusable transport/session/profile/security/platform modules as cohesive needs emerge. Provisional names not fixed. No duplicated parser logic, cycles or speculative plugin system. Independent build/test targets and sample consumer.
+- **Future IBM block terminals stay separate.** A V3 3270/TN3270E package may share application/session/presentation contracts, but not VT/xterm parser assumptions. Treat 1052/2260 research and 5250 as separately approved scopes; no compatibility claim without device-specific evidence.
 - **Presentation is thin**. Buttons, menus, shortcuts dispatch named application methods. No business rules, validation, authorization, protocol I/O, persistence, lifecycle transitions or credential operations in widgets. UI only gathers input, dispatches, binds/visualizes state and displays feedback; authoritative checks remain application services. Same operation headlessly testable. Domain/application compile without GUI/display dependency. Rendering read-only except presentation-local interaction state.
 - Character engine operates on bytes plus state; no socket, clipboard/file/process/credential service. Separate Telnet codec, transport, emulation, renderer and optional X11 provider. X11 is not xterm; do not write new X server.
 - C++20/CMake/CTest proposed. Portable public interfaces free of OS/GUI types, explicit resource ownership/RAII, typed errors, cancellable async and generation-tagged sessions. Apply SASD Screen Design Philosophy without copying market products.
-- No foreign library, plugin, submodule, package addition or network fetch without explicit documented owner exception. Prefer standard language facilities/native OS APIs; document toolchain and external facilities. Qt not approved merely because listed. SSH uses approved maintained capability, not custom cryptography; if unavailable, defer. No new external repository without approval; prepare internal targets.
+- No foreign library, plugin, submodule, package addition or network fetch without explicit documented owner exception. Prefer standard language facilities/native OS APIs; document toolchain and external facilities. Evaluate the SASD UI Toolkit first as the preferred GUI adapter, but pin and prove its release/readiness; do not assume it is complete or approved. Qt is fallback/exception only. Package-manager or OS-vendor availability is not approval; after gate prefer approved system package over vendoring or runtime download. SSH uses an approved maintained system capability, never custom protocol cryptography; if unavailable, defer. No new external repository without approval; prepare internal targets.
 
 ## 3. Security guardrails
 

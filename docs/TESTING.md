@@ -2,11 +2,11 @@
 
 English | [Deutsch](TESTING.de.md)
 
-**Version:** 0.1 · **Date / Stand:** 2026-12-18 · **Status: design draft for approval**
+**Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: design draft for approval**
 
 ## 1. Quality objectives
 
-Prove behavior, not code volume or screenshots. Every UTE-R links to UTE-S and UTE-T in [system specification](FUNCTIONAL-SPECIFICATION.md). All 46 acceptance tests are planned, not executed. Libraries, domain and application must be testable without GUI or display; business tests invoke the same methods as buttons. This document adds subcases and evidence rules, not new requirement IDs. Independent verification where practical.
+Prove behavior, not code volume or screenshots. Every UTE-R links to UTE-S and UTE-T in [system specification](FUNCTIONAL-SPECIFICATION.md). All 48 acceptance tests are planned, not executed. Libraries, domain and application must be testable without GUI or display; business tests invoke the same methods as buttons. This document adds subcases and evidence rules, not new requirement IDs. Independent verification where practical.
 
 ## 2. Test layers
 
@@ -32,7 +32,7 @@ Keep generated build outputs out of Git. Record actual commands, exit, toolchain
 
 ## 3. Fixture and oracle
 
-Proposed directories tests/fixtures/{vt,ansi,xterm,telnet,unicode,security,profiles}, tests/integration/{memory,serial,pty,tcp,telnet,ssh}, tests/conformance, tests/fuzz, tests/hardware, tests/evidence and each library's tests; app/application/tests and app/presentation/tests separate. Fixture records source/spec/version or own scenario, ID, UTE-T, profile/geometry/locale, initial state, byte stream in hex/generated notation, splits, expected grid (codepoints/attrs/wide flags), cursor, modes, replies, typed effect requests and result. Explicit reset. Derive expected outcome independently from specifications; compare logical screen separately from screenshot. Test whole stream, every split for short cases, deterministic seeded splits for long cases, malformed/oversize and cancellation. Minimize regressions and preserve provenance. Do not copy foreign fixtures/source; reference programs are black-box comparators and not normative when contradicted by specification.
+Proposed directories tests/fixtures/{vt,ansi,xterm,telnet,unicode,security,profiles,mainframe/3270}, tests/integration/{memory,serial,pty,tcp,telnet,ssh}, tests/conformance, tests/fuzz, tests/hardware, tests/evidence and each library's tests; app/application/tests and app/presentation/tests separate. Fixture records source/spec/version or own scenario, ID, UTE-T, profile/geometry/locale, initial state, byte stream in hex/generated notation, splits, expected grid (codepoints/attrs/wide flags), cursor, modes, replies, typed effect requests and result. Explicit reset. Derive expected outcome independently from specifications; compare logical screen separately from screenshot. Test whole stream, every split for short cases, deterministic seeded splits for long cases, malformed/oversize and cancellation. Minimize regressions and preserve provenance. Do not copy foreign fixtures/source; reference programs are black-box comparators and not normative when contradicted by specification.
 
 ## 4. Acceptance coverage
 
@@ -51,12 +51,18 @@ Proposed directories tests/fixtures/{vt,ansi,xterm,telnet,unicode,security,profi
 | T-30–33,40–41 | workload, clean package, profile/platform matrices, apps and doc parity | evidence for declared capabilities/thresholds |
 | T-34–37 | later missing X server, cross-domain auth, server crash, listener and persistence | denied unauthorized access; core independent |
 | T-38–39,43–44,46 | provenance/notice/SBOM, clean build, independent targets, graph edges, dependency audit | own source, no unapproved lib, headless proof |
+| T-47 | pinned SASD UI Toolkit adapter, control dispatch, headless graph and capability/fallback decision | preferred candidate evidenced; no toolkit/business leak into core |
+| T-48 | future 3270/TN3270E record/EOR, fields, AID, code pages, negotiation, malformed/bounded input and parser graph | correct block semantics, no VT-parser coupling, honest device matrix |
 
 The table abbreviates UTE-T IDs, the specification is normative. Status NOT TESTED until actual test.
 
 ### 4.1 Thin-presentation application tests
 
 Inject fake transport, repository, trust, credential store, clock, process runner, effect sink and event recorder. Create controller without GUI. Save invalid profile → field errors/zero writes; valid → one repository write. Open legacy connection → pending risk approval, zero socket before acceptance. SSH unknown/conflict → typed request or rejection; no interactive shell before verified. Request multiline paste → pending target/content/generation; cancel, focus change or reconnect → zero bytes. Two sessions interleaved → independent snapshots and only selected target receives input. Late callback from prior generation ignored. GUI smoke uses spy application: clicking button, menu, keyboard action delegates to identical method with correct typed args. UI may render/collect, not decide. Mechanically check target graph and includes; application builds with GUI disabled. Passing widget test doesn't replace headless business test.
+
+### 4.2 Future IBM block-terminal tests
+
+V3 fixtures are independently derived from public IBM/RFC specifications and use record-level oracles, not VT screen-stream expectations. Capture Telnet/TN3270E negotiation separately from 3270 data records; verify mapped-buffer positions, field attributes/protection, cursor, AID and exact encoded replies. Test every short-record split, missing/duplicate EOR, invalid address/order/header, unsupported function/device, maximum negotiated sizes, code-page conversion failures, cancellation and reconnect without replay. Reference hosts/emulators must be explicitly authorized and pinned; observed compatibility never broadens the declared device matrix automatically. Historical 1052/2260 and 5250 require separate fixtures and requirements.
 
 ## 5. Conformance, accessibility and hardware
 

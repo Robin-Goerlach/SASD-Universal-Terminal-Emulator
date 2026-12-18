@@ -19,7 +19,7 @@ SASD Universal Terminal Emulator is a planned modular, cross-platform applicatio
 - [Customer requirements specification](docs/REQUIREMENTS.md) ([Deutsch](docs/REQUIREMENTS.de.md))
 - [System / functional specification](docs/FUNCTIONAL-SPECIFICATION.md) ([Deutsch](docs/FUNCTIONAL-SPECIFICATION.de.md))
 
-Planning drafts for approval: requirements/system specification version 0.2, supporting documents version 0.1. No implementation authorization or verified capabilities.
+Planning drafts for approval: requirements/system specification version 0.3, supporting documents version 0.2. No implementation authorization or verified capabilities.
 
 - [Architecture](docs/ARCHITECTURE.md) ([Deutsch](docs/ARCHITECTURE.de.md))
 - [Security architecture](docs/SECURITY.md) ([Deutsch](docs/SECURITY.de.md))
@@ -113,6 +113,12 @@ The intended extension is an optional graphical terminal subsystem:
 
 Existing technologies such as X.Org, Xephyr, Xwayland, Cygwin/X, VcXsrv and XQuartz are candidates for evaluation; they are not yet integrated or selected dependencies. The X server should run as a separately supervised process with a defined lifecycle and security boundary. Building a new X11 protocol implementation from scratch is not a requirement. XDMCP, if supported, would be restricted to approved legacy networks. VNC and RDP are possible future extensions, not commitments for the initial roadmap.
 
+## 5.1 IBM mainframe terminals (candidate for version 3)
+
+IBM mainframe terminals are a valuable later extension, but they are not simply another VT profile. The first practical V3 candidate is the 3270 family over TN3270/TN3270E: block-oriented records, a mapped screen buffer, protected/unprotected fields, Attention Identifier keys and EBCDIC/code-page conversion require a separate SASD-owned engine and transport codec. UTE may share session management, policy, diagnostics and the thin presentation boundary, but must not reuse VT parser semantics where they do not fit.
+
+“System/360 terminal” is kept as a research umbrella rather than a premature compatibility claim. Historically appropriate devices such as the IBM 1052 console and IBM 2260 display need their own source study and profiles. IBM 5250 is technically distinct and is not included automatically. Version 3 starts with a discovery/ADR gate; no implementation or compatibility promise exists yet.
+
 ## 6. Proposed modular architecture
 
 ```text
@@ -144,7 +150,7 @@ Architectural boundaries:
 - **Platform abstraction:** isolate operating-system-specific APIs to keep the portable core testable.
 - **Configuration and diagnostics:** versioned profile schemas, bounded logging, safe defaults and actionable error messages.
 
-Library-first: SASD-owned shared terminal core and independent DEC VT/xterm libraries under MIT; existing engines such as libvterm and Contour reference-only. Cohesive transport/session/support libraries may later be extracted. Presentation handlers only invoke application methods; business logic and validation testable without GUI. See [architecture](docs/ARCHITECTURE.md).
+Library-first: SASD-owned shared terminal core and independent DEC VT/xterm libraries under MIT; existing engines such as libvterm and Contour reference-only. A later IBM mainframe family uses its own block-terminal engine rather than being forced through the VT byte-stream parser. Cohesive transport/session/support libraries may later be extracted. Presentation handlers only invoke application methods; business logic and validation testable without GUI. See [architecture](docs/ARCHITECTURE.md).
 
 ## 7. SASD Screen Design Philosophy
 
@@ -185,7 +191,7 @@ All remote input, terminal escape sequences, connection profiles and external co
 | Additional Linux target | ARM64/Raspberry Pi, subject to packaging and hardware tests |
 | Later platforms | Windows and macOS through platform adapters |
 | Core language | C++20 |
-| Desktop framework | Open; Qt 6 only an exception candidate after approval |
+| Desktop framework | SASD UI Toolkit is the preferred first candidate, subject to release/readiness, platform, security, packaging and headless-boundary evidence; Qt 6 remains an exception/fallback candidate |
 | Build system | CMake |
 | Serial communication | Own adapter over native OS APIs; Qt Serial Port not approved |
 | Terminal engine | SASD-owned libraries: common core, VT, xterm |
@@ -193,7 +199,7 @@ All remote input, terminal escape sequences, connection profiles and external co
 | Local terminals | POSIX PTY; later Windows ConPTY |
 | Test infrastructure | CTest and a suitable C++ test framework; vttest and protocol fixtures |
 
-Own implementation and thin presentation are owner directions; toolchain, GUI foundation and external capabilities remain candidates. No external component without documented exception approval; see [dependency evaluation](docs/DEPENDENCY-EVALUATION.md).
+Own implementation and thin presentation are owner directions. OS-vendor or distribution packages may be proposed when they are maintained and reliably available, but availability is not approval: exact version, license, security support, transitive dependencies and offline/install behavior still pass the dependency gate. Prefer approved system packages over vendoring or hidden downloads. No external component without documented approval; see [dependency evaluation](docs/DEPENDENCY-EVALUATION.md).
 
 ## 10. Development roadmap
 
@@ -211,7 +217,9 @@ Own implementation and thin presentation are owner directions; toolchain, GUI fo
 | 1.0 | Documented, packaged and tested Linux character terminal release |
 | 1.x | Additional profiles, platform work and basic X11 forwarding |
 | 2.0 | Optional managed X server integration and graphical sessions |
-| 2.x / later | Wider platform support, additional historical compatibility and evaluation of persistent graphical sessions |
+| 2.x / later | Wider platform support and evaluation of persistent graphical sessions |
+| 3.0 | Separately gated IBM mainframe terminal family: 3270/TN3270E first candidate; historical System/360 console/display study |
+| 3.x / later | Further mainframe profiles such as 1052/2260 only after research; 5250 remains a separate decision |
 
 Milestones are planning targets, not release dates or guarantees. Each iteration should deliver tested functionality; progress is measured by supported use cases and verified behavior rather than code volume.
 

@@ -2,7 +2,7 @@
 
 [English](AGENTS.md) | Deutsch
 
-**Version:** 0.1 · **Stand:** 18.12.2026 · **Geltung:** gesamtes Repository
+**Version:** 0.2 · **Stand:** 18.12.2026 · **Geltung:** gesamtes Repository
 
 ## 1. Autorität und Umfang
 
@@ -14,10 +14,11 @@
 
 - SASD besitzt originären MIT-Funktionscode. Fremde Implementierung oder proprietäre UI/Assets weder kopieren, forken, übersetzen, paraphrasieren noch rekonstruieren; Fremdcode nicht als Generierungsmaterial aufnehmen. Standards, Verhaltensreferenzen und eigene unabhängige Spezifikationen/Fixtures nutzen. Zulässiges konzeptionelles Quellstudium dokumentieren und soweit möglich von Implementierung trennen.
 - Library-first: eigener gemeinsamer Terminalkern, unabhängige DEC-VT- und xterm-Profilbibliotheken, wiederverwendbare Transport-/Session-/Profil-/Security-/Plattformmodule je kohärentem Bedarf. Vorläufige Namen nicht fixiert. Keine doppelte Parserlogik, Zyklen, spekulatives Pluginsystem. Unabhängige Build-/Testtargets und Beispielnutzer.
+- **Zukünftige IBM-Blockterminals getrennt halten.** Ein V3-3270/TN3270E-Paket darf Anwendungs-/Sitzungs-/Präsentationsverträge teilen, nicht VT/xterm-Parserannahmen. 1052/2260-Recherche und 5250 sind separat freizugebende Umfänge; keine Kompatibilitätszusage ohne gerätespezifische Evidenz.
 - **Präsentation dünn halten.** Buttons, Menüs, Shortcuts delegieren an benannte Anwendungsmethoden. Keine Fachregeln, Validierung, Autorisierung, Protokoll-I/O, Persistenz, Lebenszyklusübergänge oder Credential-Operationen in Widgets. UI erfasst, delegiert, bindet/visualisiert Zustand und zeigt Rückmeldung; maßgebliche Prüfungen in Anwendungsdiensten. Gleiche Operation headless testbar. Domäne/Anwendung ohne GUI-/Display-Abhängigkeit kompilieren. Rendering lesend bis auf präsentationslokalen Interaktionszustand.
 - Zeichenengine arbeitet auf Bytes plus Zustand; kein Socket, Clipboard-/Datei-/Prozess-/Credential-Dienst. Telnet-Codec, Transport, Emulation, Renderer und optionalen X11-Provider trennen. X11 ist nicht xterm; keinen neuen X-Server schreiben.
 - C++20/CMake/CTest vorgeschlagen. Portable öffentliche Schnittstellen frei von OS-/GUI-Typen, expliziter Ressourcenbesitz/RAII, typisierte Fehler, abbrechbares asynchrones Arbeiten, generationsmarkierte Sitzungen. SASD Screen Design Philosophy ohne Kopie von Marktprodukten anwenden.
-- Keine Fremdbibliothek, Plugin, Submodul, Paketerweiterung oder Netzfetch ohne explizite dokumentierte Ausnahmefreigabe. Standardsprachfunktionen/native OS-APIs bevorzugen; Toolchain und externe Fähigkeiten dokumentieren. Qt nicht freigegeben nur weil genannt. SSH genehmigte gepflegte Fähigkeit statt eigener Kryptografie; falls fehlt zurückstellen. Kein neues externes Repository ohne Freigabe; interne Targets vorbereiten.
+- Keine Fremdbibliothek, Plugin, Submodul, Paketerweiterung oder Netzfetch ohne explizite dokumentierte Ausnahmefreigabe. Standardsprachfunktionen/native OS-APIs bevorzugen; Toolchain und externe Fähigkeiten dokumentieren. SASD UI Toolkit zuerst als bevorzugten GUI-Adapter bewerten, aber Release/Reife fixieren/nachweisen; weder Vollständigkeit noch Freigabe voraussetzen. Qt nur Fallback/Ausnahme. Paketmanager-/OS-Hersteller-Verfügbarkeit ist keine Freigabe; nach Gate freigegebenes Systempaket vor Vendoring/Laufzeitdownload. SSH nutzt genehmigte gepflegte Systemfähigkeit, niemals eigene Protokollkryptografie; falls fehlt zurückstellen. Kein neues externes Repository ohne Freigabe; interne Targets vorbereiten.
 
 ## 3. Sicherheitsleitplanken
 

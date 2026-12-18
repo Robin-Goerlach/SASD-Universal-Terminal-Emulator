@@ -2,7 +2,7 @@
 
 English | [Deutsch](ARCHITECTURE.de.md)
 
-**Version:** 0.1 · **Date / Stand:** 2026-12-18 · **Status: design draft for approval**
+**Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: design draft for approval**
 
 ## 1. Architectural objectives
 
@@ -116,6 +116,18 @@ This is a plan, not currently existing folders. Enforce headless builds and depe
 | IProfileRepository | load/save/import/export validated schema; atomic writes |
 | ITrustService | evaluate evidence, request decision, revoke, expire; deny default |
 | IGraphicsProvider | discover, authorize, start, stop owned display resources |
+
+### 4.1 Presentation foundation decision
+
+The stable boundary is the application command/view-state contract, not a GUI framework. The SASD UI Toolkit is evaluated first and is the preferred adapter because it is SASD-owned and already targets backend-neutral, headless-testable presentation. Preference is not approval: pin an exact commit/release and prove required controls, rendering, input, accessibility, supported backends/platforms, packaging, security maintenance and license/provenance. Current unreleased or incomplete platform work must be recorded. If it cannot meet a mandatory need, preserve the headless application and decide a Qt/native fallback through ADR rather than leaking framework types or business logic inward.
+
+A package supplied by an OS vendor/distribution is an acquisition channel, not an architecture decision. Approved packages are preferred to vendoring/automatic downloads, but exact package/version, support lifetime, transitive/runtime dependencies, update ownership, offline builds and redistribution still enter the dependency register. SSH is a special boundary: UTE owns process supervision and typed trust/auth results, while an approved maintained system SSH implementation owns protocol and cryptography.
+
+### 4.2 Version 3 IBM mainframe family
+
+The proposed 3270 family is block-oriented and receives a sibling engine, not another `ITerminalEngine` VT profile. A `IBlockTerminalSession`-style contract exposes immutable mapped-buffer snapshots, fields, cursor, status and typed AID input. A SASD-owned 3270 package parses commands/orders/addresses and converts explicit EBCDIC/code pages. A TN3270/TN3270E transport codec performs Telnet negotiation, EOR record framing, terminal/device/LU/function negotiation and TN3270E header/status handling. Bounds, generation tags and effect mediation remain shared architectural rules.
+
+Shared components may include application use cases, profile storage, session identity/lifecycle, diagnostics, policy and presentation view models. The VT/xterm tokenizer, stream grid semantics and TERM/terminfo advertisement are not shared by assumption. IBM 1052/2260 research is separate from the 3270 implementation, and 5250 needs its own future ADR. Version 3 begins only after an approved discovery ADR and authorized reference environment.
 
 ## 5. Concurrency, lifecycle and storage
 
