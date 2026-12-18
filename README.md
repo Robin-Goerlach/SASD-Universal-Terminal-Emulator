@@ -8,6 +8,12 @@ SASD Universal Terminal Emulator is a planned modular, cross-platform applicatio
 
 > **Project status — initiation and design (December 2026):** The repository currently contains documentation and the MIT license. No executable, installation package or verified terminal compatibility is available yet. All capabilities, architecture choices and release milestones below describe development objectives, not implemented features.
 
+### VT100 mode — design concept
+
+![SASD UTE concept showing a green-phosphor VT100 serial console and session management](docs/images/vt100-linux-terminal-console.png)
+
+*Concept visualization of the planned interface, with optional CRT effects and an example Linux serial session. Not a screenshot of a working application.*
+
 ## 1. Vision and objectives
 
 UTE is intended to provide a common, consistent interface to different computer generations and communication protocols without forcing users to understand every underlying technical detail.
