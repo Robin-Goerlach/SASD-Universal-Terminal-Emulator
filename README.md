@@ -1,2 +1,230 @@
-# SASD-Universal-Terminal-Emulator
-A modular, cross-platform terminal emulator and remote access workbench supporting DEC VT100/VT220, ANSI and xterm emulation, RS232, USB serial, TCP/IP, SSH, Telnet and local consoles. Designed for modern and historical systems, with integrated X11 server support planned, secure session management and an adaptable user interface.
+# SASD Universal Terminal Emulator (UTE)
+
+[Deutsch](README.de.md) | English
+
+**A universal access workbench for modern and historical computer systems.**
+
+SASD Universal Terminal Emulator is a planned modular, cross-platform application for character-based terminals, serial consoles, remote administration and, in later releases, graphical X11 sessions. Its purpose is to combine the accessibility of a simple terminal emulator with the flexibility required by system administrators, network engineers and researchers working with diverse generations of computer systems.
+
+> **Project status — initiation and design (December 2026):** The repository currently contains documentation and the MIT license. No executable, installation package or verified terminal compatibility is available yet. All capabilities, architecture choices and release milestones below describe development objectives, not implemented features.
+
+## 1. Vision and objectives
+
+UTE is intended to provide a common, consistent interface to different computer generations and communication protocols without forcing users to understand every underlying technical detail.
+
+- Emulate historical DEC character terminals with documented, testable behavior.
+- Support modern terminal applications through ANSI/ECMA-48 and progressively verified xterm compatibility.
+- Connect to real hardware through RS-232 and USB-to-serial adapters.
+- Connect to remote computers through SSH, Telnet and raw TCP/IP, and provide access to local shells.
+- Support several independent sessions and reusable connection profiles.
+- Extend the workbench with graphical X11 access without making X11 a dependency of the character terminal.
+- Preserve portability, maintainability, security, accessibility and historical compatibility.
+- Apply the SASD Screen Design Philosophy, SASD Development Standard and SASD Negative Trust principles from the beginning.
+
+The project is intended to be useful both as an everyday administration tool and as a platform for historical computing research. It is not a full machine emulator, a virtual machine monitor or a replacement for an operating system.
+
+## 2. Intended users and use cases
+
+| User or environment | Typical use |
+| --- | --- |
+| Linux/UNIX administrators | SSH sessions, local shells, log inspection, configuration and troubleshooting |
+| Network engineers | Serial consoles of switches, routers and other manageable equipment |
+| Embedded systems developers | Serial access to boards, bootloaders and diagnostic shells |
+| Historical computing research | Access to DEC, UNIX, OpenVMS and other systems through compatible terminal protocols |
+| SASD R&D infrastructure | Independent console access, laboratory networks and controlled administration |
+| Terminal application developers | Testing ncurses, Turbo Vision and other character-based applications |
+| Graphical application users (later) | Running remote X11 applications and graphical sessions on the local workstation |
+
+## 3. Planned terminal emulation
+
+Emulation profiles define behavior independently of the connection transport. Each profile must have a documented scope and its own compatibility tests.
+
+| Profile | Planned scope |
+| --- | --- |
+| DEC VT52 | Historical character-terminal behavior; later extension |
+| DEC VT100 | Initial historical reference profile |
+| DEC VT102 / VT220 | Additional DEC modes, keys and control sequences; incremental development |
+| ANSI / ECMA-48 | Standardized text attributes, cursor movement and control sequences |
+| xterm | Practical modern application compatibility rather than a complete reproduction of xterm |
+| xterm-256color | Verified extended colors and terminal behaviors |
+| VT320 / VT420 / VT520 | Possible later extensions, subject to specifications and test availability |
+
+Functional targets include:
+
+- Cursor positioning, scrolling regions, line wrapping, tab stops, screen clearing, insertion and deletion.
+- DEC special graphics, character sets, application cursor and keypad modes, device status and identification responses.
+- Historical 80/132-column modes and double-width/double-height text where supported.
+- UTF-8, Unicode cell widths and combining characters for modern profiles; historical character encodings where required.
+- ANSI colors, 256-color palettes and 24-bit color where verified.
+- Alternate screen buffer, scrollback, dynamic resizing, mouse reporting and bracketed paste.
+- Accurate key mapping, including function keys, modifiers and special terminal keys.
+- Correct handling of fragmented or malformed input and bounded parser and screen resources.
+
+A profile will advertise only capabilities it actually implements and tests (including its TERM value and corresponding terminfo expectations). Support for selected xterm sequences does not imply full xterm compatibility. Optional Sixel graphics, Tektronix emulation and other specialized extensions are outside the initial scope.
+
+## 4. Planned connections
+
+| Transport | Purpose |
+| --- | --- |
+| RS-232 | Physical serial consoles and legacy computers |
+| USB serial | USB-to-serial adapters or supported serial device interfaces; not arbitrary USB protocols |
+| Raw TCP/IP | Terminal servers and serial-over-network devices |
+| SSH | Authenticated, encrypted remote administration; keys, host verification and later jump-host support |
+| Telnet | Legacy systems in explicitly approved, isolated networks |
+| Local PTY | UNIX/Linux shells and local interactive programs |
+| Windows ConPTY | Future native Windows local-shell support |
+
+Serial profiles should support baud rate, data bits, parity, stop bits, flow control, break signaling where supported, line-ending configuration and explicit local echo. Devices and adapter electrical compatibility remain hardware-dependent; TTL UART is not electrically interchangeable with RS-232.
+
+The same terminal profile should be usable across applicable transports. Transport-specific negotiation, such as Telnet IAC processing or SSH channel handling, must remain separate from terminal escape-sequence processing. Local PTYs should handle resize notifications, process lifecycle and terminal input modes. Disconnections and errors should be visible; reconnects must never silently replay commands.
+
+## 5. Graphical X11 access (later release)
+
+Xterm compatibility and X11 server support are different responsibilities. A text terminal does not require an X server. In X11, graphical applications act as clients; the X server providing display and input runs on or is accessible from the user's workstation.
+
+The intended extension is an optional graphical terminal subsystem:
+
+- SSH X11 forwarding using an available local X server.
+- Detection, launch and supervision of suitable platform-specific X server implementations.
+- Separate graphical workspaces, individual desktop windows and full-screen graphical sessions where supported.
+- Explicit authorization and isolation between different trust domains.
+- Historical X11/Motif/CDE/DECwindows compatibility testing where appropriate environments are available.
+- Optional persistent remote sessions through Xpra following a later architectural and security assessment.
+
+Existing technologies such as X.Org, Xephyr, Xwayland, Cygwin/X, VcXsrv and XQuartz are candidates for evaluation; they are not yet integrated or selected dependencies. The X server should run as a separately supervised process with a defined lifecycle and security boundary. Building a new X11 protocol implementation from scratch is not a requirement. XDMCP, if supported, would be restricted to approved legacy networks. VNC and RDP are possible future extensions, not commitments for the initial roadmap.
+
+## 6. Proposed modular architecture
+
+```text
+User interface / workspace management
+                 |
+       Session and profile manager
+        /                         \
+Character terminal             Graphical subsystem (optional)
+  keyboard mapping               X11 forwarding
+  emulation engine               X server lifecycle
+  screen model / renderer        display / window integration
+        |                         |
+Transport abstraction / session channels
+  RS-232 | USB serial | TCP | SSH | Telnet | local PTY
+                 |
+Platform services / configuration / security / diagnostics
+```
+
+The diagram is conceptual. Not every transport supports graphical access; X11 forwarding uses appropriate network/session channels, not a VT100 character stream.
+
+Architectural boundaries:
+
+- **Emulation engine:** parse incoming byte streams, maintain terminal state and produce protocol responses without knowing the UI or transport.
+- **Screen model and renderer:** separate character-cell data, attributes and buffers from visual rendering and accessibility.
+- **Input layer:** map keyboard, mouse and paste events according to the active terminal mode.
+- **Transport adapters:** own serial I/O, network connections, authentication and local PTY/process handling.
+- **Session management:** own connection state, configuration, cancellation, error reporting and per-session isolation.
+- **Graphical subsystem:** manage optional X11 components separately from core terminal functionality.
+- **Platform abstraction:** isolate operating-system-specific APIs to keep the portable core testable.
+- **Configuration and diagnostics:** versioned profile schemas, bounded logging, safe defaults and actionable error messages.
+
+Prefer composition and clear interfaces over duplicated terminal implementations. A terminal engine such as [libvterm](https://www.leonerd.org.uk/code/libvterm/) should be evaluated against the compatibility requirements; an interchangeable engine interface preserves the option of future SASD-owned implementation where justified.
+
+## 7. SASD Screen Design Philosophy
+
+The application should make complexity manageable rather than remove important capabilities.
+
+- **Dashboard:** direct access to local terminals, new connections, favorites, recent connections and active sessions.
+- **Standard and expert views:** common settings first; advanced protocol parameters through progressive disclosure and clearly labeled expandable sections.
+- **Context-sensitive configuration:** display serial settings only for serial transports, SSH authentication for SSH, and X11 options only where relevant.
+- **Workspace flexibility:** tabs, split views, detachable windows, multi-monitor support and optional full-screen historical terminals, introduced incrementally.
+- **Orientation:** meaningful session names, host and transport labels, connection and verification states, navigation breadcrumbs where useful.
+- **Accessibility:** keyboard navigation, scalable typography, readable contrast and status cues that do not depend solely on color.
+- **Safe interactions:** explicit transitions between hosts, clear warnings before potentially unintended multi-line paste, and visible session errors without unnecessary interruption.
+
+The philosophy should guide architecture, UI components, usability tests and acceptance criteria. Lessons learned during implementation should inform its further development.
+
+## 8. Security and SASD Negative Trust
+
+All remote input, terminal escape sequences, connection profiles and external components must be treated as potentially untrusted. Trust should be based on verified evidence, limited in scope and reviewable over time.
+
+- SSH host identity verification; explicit handling of changed or unknown host keys. No silent bypass.
+- Use maintained SSH and cryptographic implementations rather than developing cryptography.
+- No implicit root/admin privileges; use narrowly scoped operating-system permissions for serial devices.
+- Raw TCP, Telnet and other unencrypted legacy transports require explicit selection and clear warnings; they are not secure replacements for SSH.
+- Protect secrets in operating-system credential stores when available; do not record passwords, private keys or authentication responses in profiles or diagnostics.
+- Bound escape-sequence lengths, parser buffers, scrollback, session memory and external-process resources; test hostile and malformed input.
+- Gate clipboard access (including OSC 52), file-related actions, window changes and other sensitive terminal extensions by policy; deny unsafe operations by default.
+- X11 forwarding disabled by default; enable per session, prefer SSH transport and authenticated local display access. No automatic broad access grants or exposed X11 listeners.
+- Trusted X11 forwarding requires explicit risk acceptance. Dedicated X server instances and OS-level sandboxing should be evaluated for separate trust domains; a separate instance alone is not a complete security boundary.
+- Session logging must be optional, transparent and protected; redact sensitive diagnostic information and avoid automatic recording of credentials.
+- No silent command execution, unattended remediation or background command replay. The user's intent and session context remain authoritative.
+- Track dependency updates, vulnerabilities and license obligations; document the limits of security guarantees.
+
+## 9. Platforms and proposed technology
+
+| Area | Initial proposal |
+| --- | --- |
+| Primary development platform | Linux; Debian first, followed by validation on Ubuntu and Rocky Linux |
+| Additional Linux target | ARM64/Raspberry Pi, subject to packaging and hardware tests |
+| Later platforms | Windows and macOS through platform adapters |
+| Core language | C++20 |
+| Desktop framework | Qt 6 |
+| Build system | CMake |
+| Serial communication | Qt Serial Port and platform interfaces |
+| Terminal engine | Evaluate libvterm versus a controlled own implementation |
+| Remote SSH | Evaluate OpenSSH integration or a maintained SSH library |
+| Local terminals | POSIX PTY; later Windows ConPTY |
+| Test infrastructure | CTest and a suitable C++ test framework; vttest and protocol fixtures |
+
+These are proposed technical directions rather than a finalized dependency list. Decisions must account for portability, security maintenance, performance, documentation, and third-party licensing and redistribution conditions before adoption.
+
+## 10. Development roadmap
+
+| Milestone | Intended outcome |
+| --- | --- |
+| 0.1 | Architecture, requirements, build skeleton and basic terminal window |
+| 0.2 | Serial transport, device configuration and loopback tests |
+| 0.3 | VT100 profile and documented compatibility tests |
+| 0.4 | Local Linux PTY and interactive shell integration |
+| 0.5 | Raw TCP and explicitly enabled Telnet |
+| 0.6 | SSH transport with verified host identity |
+| 0.7 | Practical xterm emulation and modern application tests |
+| 0.8 | Extended colors, Unicode, keyboard/mouse handling and alternate screen |
+| 0.9 | Connection profiles, workspaces, safe logging, security and stability review |
+| 1.0 | Documented, packaged and tested Linux character terminal release |
+| 1.x | Additional profiles, platform work and basic X11 forwarding |
+| 2.0 | Optional managed X server integration and graphical sessions |
+| 2.x / later | Wider platform support, additional historical compatibility and evaluation of persistent graphical sessions |
+
+Milestones are planning targets, not release dates or guarantees. Each iteration should deliver tested functionality; progress is measured by supported use cases and verified behavior rather than code volume.
+
+## 11. Verification and quality criteria
+
+- Unit tests for byte-stream parsing, screen state, input mapping, Unicode, configuration and connection state.
+- Regression fixtures for escape sequences split across arbitrary read boundaries, invalid input and resource limits.
+- [vttest](https://invisible-island.net/vttest/vttest.html) for applicable DEC and xterm behavior; a documented compatibility matrix recording exact tested results and unsupported features.
+- Integration tests for serial loopback/pseudoterminals, local shells, controlled network endpoints, SSH host verification and disconnect handling.
+- Practical application tests using vim, htop, tmux, GNU Screen, Midnight Commander, ncurses and Turbo Vision where available.
+- Hardware checks for real serial adapters and devices, including flow control and baud-rate combinations.
+- Security tests for malicious terminal sequences, clipboard restrictions, secret redaction, trust changes and cross-session isolation.
+- Later X11 tests for forwarding, authorization, server lifecycle, rendering, keyboard/mouse focus and trust-domain separation.
+- Usability and accessibility checks for standard and expert modes, keyboard operation and host/session identification.
+
+The [DEC VT100 user guide](https://bitsavers.org/pdf/dec/terminal/vt100/) and [xterm control sequences](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html) are reference material for specifications and tests, not evidence that the project already supports them.
+
+## 12. Development principles and documentation
+
+The project should follow the SASD Development Standard: clear module responsibilities, understandable source code, meaningful comments explaining non-obvious decisions, reviewable changes and reproducible tests. Maintainability and correctness take precedence over premature optimization. Apply security and usability requirements throughout development, not as final polishing steps.
+
+English is the primary language for source code and technical documentation. German companion documents use the suffix `.de.md` and should retain equivalent content, limitations and status. Documentation links and both language versions should be updated together. Architecture decisions, compatibility evidence and known limitations should become separate documents as the project grows.
+
+## 13. Getting started and contributing
+
+This project has not yet reached an installable release. Build and installation instructions will be provided once a tested build exists. Until then, the primary tasks are to refine requirements, establish the architecture, evaluate dependencies and create the initial test framework.
+
+Suggestions, reproducible bug reports, terminal specifications, compatibility evidence and carefully scoped contributions are welcome. Use GitHub Issues to propose features or report problems. Include the operating system, terminal profile, connection type, expected behavior, observed behavior and sanitized reproduction steps where relevant. Do not include passwords, private keys or confidential session transcripts.
+
+## 14. License
+
+The project's own source code and documentation are provided under the [MIT License](LICENSE), as specified in the repository. Any third-party components remain subject to their own licenses; distribution and attribution requirements must be reviewed before integration.
+
+---
+
+**SASD Universal Terminal Emulator — bridging historical terminals, modern systems and graphical remote access through a clear, modular and secure architecture.**
