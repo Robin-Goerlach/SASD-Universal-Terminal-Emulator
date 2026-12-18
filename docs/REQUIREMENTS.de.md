@@ -2,7 +2,7 @@
 
 [English](REQUIREMENTS.md) | Deutsch · [Pflichtenheft](FUNCTIONAL-SPECIFICATION.de.md)
 
-**Version:** 0.1 · **Stand:** 18.12.2026 · **Status:** Entwurf zur Freigabe
+**Version:** 0.2 · **Stand:** 18.12.2026 · **Status:** Entwurf zur Freigabe
 
 ## 1. Zweck und Status
 
@@ -38,6 +38,8 @@ UTE ist eine native Zugriffs- und Administrationsumgebung über Computergenerati
 Jede UTE-R-XX-ID ist unveränderlich. **M** (Muss für 1.0), **S** (Soll; Zurückstellung nur mit vom Auftraggeber genehmigter Begründung), **M2** (Muss bei freigegebenem grafischem Managed-Release 2.0), **C** (Kandidat, gesonderte Freigabe). Der Meilenstein bezeichnet erste geplante Lieferung/Evaluation, kein Kalenderdatum. Sicherheitsanforderungen greifen ab der ersten Funktion mit entsprechendem Risiko, nicht erst am genannten Meilenstein. Risikoreiche Vorschläge und Zahlenziele sind freigabepflichtig; es wurden keine realen Tests ausgeführt.
 
 ## 5. Anforderungskatalog
+
+**Revision 0.2:** Eigenentwicklung unter MIT, Library-first und dünne Präsentation sind Auftraggebervorgaben. UTE-R-43–46 ergänzen die bestehenden IDs. Frühere Integrationspräferenz der Marktrecherche ersetzt; Referenzen nur Vergleich. Siehe [Architektur](ARCHITECTURE.de.md) und [Abhängigkeitsevaluation](DEPENDENCY-EVALUATION.de.md).
 
 ### UTE-R-01
 
@@ -459,6 +461,47 @@ Stabile Wiederherstellung und sichere Einstellungsmigration: bisherige Profile b
 
 **Umsetzung und Test:** [UTE-S-42 / UTE-T-42](FUNCTIONAL-SPECIFICATION.de.md#ute-s-42)
 
+
+### UTE-R-43
+
+**Priorität / Meilenstein:** M / 0.1
+
+SASD-Eigenentwicklung und nachvollziehbare Herkunft: Emulation, Produktlogik und wiederverwendbare Bibliotheken sind unabhängig entwickelter originaler MIT-SASD-Code. Bestehende Projekte sind Referenzen, keine zu übernehmenden Quellen. Kein Kopieren, Fork, Übersetzen, KI-Umschreiben oder struktureller Nachbau fremder Funktionsimplementierung.
+
+**Abnahmekriterium:** Herkunft, Build-/Abhängigkeitsinventar und Beitragshistorie prüfen; keine integrierte fremde Terminalimplementierung oder nicht genehmigte Abhängigkeit; Referenzbeobachtungen getrennt vom Code.
+
+**Umsetzung und Test:** [UTE-S-43 / UTE-T-43](FUNCTIONAL-SPECIFICATION.de.md#ute-s-43)
+
+### UTE-R-44
+
+**Priorität / Meilenstein:** M / 0.1
+
+Library-first-Architektur: wiederverwendbare, unabhängig testbare SASD-Bibliotheken für gemeinsamen Terminalkern, DEC-VT- und xterm-Profile; kohärente Transport-/Session-/Hilfsbibliotheken. UTE bleibt schlanke Komposition/Präsentation; später eigenständige Projekte möglich.
+
+**Abnahmekriterium:** Jede implementierte Bibliothek ohne GUI separat build-/testbar, mit öffentlicher dokumentierter Schnittstelle, Lizenz, Abhängigkeiten und Beispielnutzer; keine Zyklen oder doppelte gemeinsame Parserlogik.
+
+**Umsetzung und Test:** [UTE-S-44 / UTE-T-44](FUNCTIONAL-SPECIFICATION.de.md#ute-s-44)
+
+### UTE-R-45
+
+**Priorität / Meilenstein:** M / 0.1
+
+Dünne Präsentation: Buttons, Menüs, Tastenkürzel und alle UI-Aktionen rufen benannte Anwendungsmethoden auf. Fachregeln, Validierung, Autorisierung, Transport, Persistenz und Zustandswechsel außerhalb der UI. UI erfasst, bindet, zeigt Feedback und rendert lesenden Zustand.
+
+**Abnahmekriterium:** Gleiche Aktion per Button, Shortcut oder Headless-Harness liefert identisches validiertes Ergebnis; Anwendungstests ohne Display; kein Widget ruft Transport, Persistenz oder Policy direkt auf.
+
+**Umsetzung und Test:** [UTE-S-45 / UTE-T-45](FUNCTIONAL-SPECIFICATION.de.md#ute-s-45)
+
+### UTE-R-46
+
+**Priorität / Meilenstein:** M / 0.1
+
+Native OS- und Standardsprach-/Laufzeiteinrichtungen vor externen Funktionsbibliotheken bevorzugen. Framework-/Tool-/Prozessausnahmen separat freigeben. Gepflegte System-SSH-Fähigkeit statt eigener Kryptografie; falls keine sichere freigegebene Integration, zurückstellen.
+
+**Abnahmekriterium:** Genehmigtes Abhängigkeitsregister dokumentiert Zweck, Version, Lizenz, Notwendigkeit, Distribution/Link-/Prozessmodell und Alternativen; keine neue Abhängigkeit ohne Gate.
+
+**Umsetzung und Test:** [UTE-S-46 / UTE-T-46](FUNCTIONAL-SPECIFICATION.de.md#ute-s-46)
+
 ## 6. Abnahme, Nachweise und Änderungsverfahren
 
 Das Release wird erst abgenommen, wenn zu allen M-Anforderungen überprüfbare PASS-Nachweise vorliegen, für alle S-Abweichungen schriftliche Entscheidungen bestehen, keine ungelösten releaseblockierenden Sicherheits- oder Datenverlustprobleme vorliegen und die Installationsanleitung unabhängig auf einem frischen unterstützten System nachvollzogen wurde. Für 2.0 gilt dasselbe Gate zusätzlich für M2. Eine Ausnahme muss ID und Originaltext erhalten; Umfang, Begründung, Risiko, genehmigender Auftraggeber und Behebungsmeilenstein sind zu dokumentieren. Ein fehlender Test ist NOT TESTED, niemals PASS. Anwenderabnahme umfasst UC-01–07 für 1.0 und UC-08 bei grafischem Release.
@@ -471,7 +514,7 @@ Jeder Nachweis enthält Anforderungs-/Test-ID, exakten Build/Commit, OS/Hardware
 
 | Meilenstein | Ergebnis / Gate |
 |---|---|
-| 0.1 | Anforderungsreview, Abhängigkeits-/Lizenzbewertung und Engine-Vergleich; Build-/Testbasis und Speichertransport-Terminal |
+| 0.1 | Anforderungsreview, Abhängigkeits-/Lizenzbewertung, Eigenbibliotheksentwurf und Referenzvergleich; Build-/Testbasis und Speichertransport-Terminal |
 | 0.2 | Serieller Transport, Loopback und reale Hardwareprüfung |
 | 0.3 | VT100-Profilumfang, Byte- und vttest-Bericht |
 | 0.4 | Lokales POSIX-PTY und praktische Shell |
@@ -484,7 +527,7 @@ Jeder Nachweis enthält Anforderungs-/Test-ID, exakten Build/Commit, OS/Hardware
 | 1.x | Weitere Plattformen/Profile, X11-Forwarding über vorhandenes Display und Jump-Host-Evaluation |
 | 2.0 und später | Freigegebenes optionales verwaltetes X11; weitere Provider nach Evidenz |
 
-Offene Entscheidungen: genauer VT100-Konformitätsumfang und Geometrie; unterstützte Debian-Releases und Hardware; Auswahl Engine/Qt-Renderer und SSH-Backend; konkrete Hostschlüssel-Vertrauens-/Ablaufregeln; endgültige Last- und Ressourcenbudgets; CRT-Standards über den vorgeschlagenen modernen Standard hinaus; X11-Isolationsmodell; welche späteren Protokolle Entwicklung rechtfertigen. Durch dokumentierte Evaluation und Auftraggeberfreigabe klären; keine stillschweigenden Entscheidungen.
+Offene Entscheidungen: genauer VT100-Konformitätsumfang und Geometrie; unterstützte Debian-Releases und Hardware; Eigenbibliotheks-API, genehmigte GUI-Grundlage und System-SSH; konkrete Hostschlüssel-Vertrauens-/Ablaufregeln; endgültige Last- und Ressourcenbudgets; CRT-Standards über den vorgeschlagenen modernen Standard hinaus; X11-Isolationsmodell; welche späteren Protokolle Entwicklung rechtfertigen. Durch dokumentierte Evaluation und Auftraggeberfreigabe klären; keine stillschweigenden Entscheidungen.
 
 ## 8. Quellen und Herkunft
 

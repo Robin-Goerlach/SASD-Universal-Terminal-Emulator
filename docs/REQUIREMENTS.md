@@ -2,7 +2,7 @@
 
 English | [Deutsch](REQUIREMENTS.de.md) · [System Specification](FUNCTIONAL-SPECIFICATION.md)
 
-**Version:** 0.1 · **Date:** 2026-12-18 · **Status:** Draft for approval
+**Version:** 0.2 · **Date:** 2026-12-18 · **Status:** Draft for approval
 
 ## 1. Purpose and status
 
@@ -38,6 +38,8 @@ UTE is a native-first access workbench across generations of computer systems: f
 Each UTE-R-XX ID is immutable. **M** (must for 1.0), **S** (should; deferred only with owner-approved reason), **M2** (mandatory if 2.0 managed graphical release is approved), **C** (candidate, separate approval). Milestone gives first planned delivery/evaluation, not a calendar date. Security baseline applies from the first feature that creates the risk, not merely the listed milestone. All high-risk proposals and numeric targets require approval; no actual test has been executed.
 
 ## 5. Requirements catalogue
+
+**Revision 0.2:** Own MIT implementation, library-first and thin presentation are owner directions. UTE-R-43–46 extend existing IDs. Prior integration preference from market study superseded; references are comparisons only. See [architecture](ARCHITECTURE.md) and [dependency evaluation](DEPENDENCY-EVALUATION.md).
 
 ### UTE-R-01
 
@@ -459,6 +461,47 @@ Stable recovery and safe settings migration: preserve prior profiles across upgr
 
 **Implementation and test:** [UTE-S-42 / UTE-T-42](FUNCTIONAL-SPECIFICATION.md#ute-s-42)
 
+
+### UTE-R-43
+
+**Priority / milestone:** M / 0.1
+
+SASD-owned implementation and traceable provenance: emulation, product logic and reusable libraries must be independent original MIT-licensed SASD code. Existing projects are references, not source to incorporate. No copy, fork, translation, AI paraphrase or structural reconstruction of third-party feature implementations.
+
+**Acceptance criterion:** Inspect provenance, build/dependency inventory and contribution history; no incorporated foreign terminal implementation or unapproved dependency; reference observations separate from code.
+
+**Implementation and test:** [UTE-S-43 / UTE-T-43](FUNCTIONAL-SPECIFICATION.md#ute-s-43)
+
+### UTE-R-44
+
+**Priority / milestone:** M / 0.1
+
+Library-first architecture: reusable, independently testable SASD common terminal core, DEC VT and xterm-profile libraries; cohesive transport/session and support libraries. UTE remains thin composition/presentation; possible standalone projects later.
+
+**Acceptance criterion:** Each implemented library builds/tests independently of GUI, has documented public interface, license, dependencies and example consumer; no cycles or duplicated common parser logic.
+
+**Implementation and test:** [UTE-S-44 / UTE-T-44](FUNCTIONAL-SPECIFICATION.md#ute-s-44)
+
+### UTE-R-45
+
+**Priority / milestone:** M / 0.1
+
+Thin presentation: buttons, menus, keyboard shortcuts and all UI actions invoke named application methods. Business rules, validation, authorization, transport, persistence and state changes outside UI. UI collects input, binds and displays feedback and renders read-only state.
+
+**Acceptance criterion:** Same action invoked by button, shortcut or headless harness yields identical validated result; application tests without display; no widget directly calls transport, persistence or policy.
+
+**Implementation and test:** [UTE-S-45 / UTE-T-45](FUNCTIONAL-SPECIFICATION.md#ute-s-45)
+
+### UTE-R-46
+
+**Priority / milestone:** M / 0.1
+
+Prefer native OS and standard language/runtime facilities over external feature libraries. Framework/tool/process exceptions are separately approved. Maintained system SSH preferred to bespoke cryptography; if no safe approved integration, defer.
+
+**Acceptance criterion:** Owner-approved dependency register documents exact purpose, version, license, necessity, distribution/linkage/process model and alternatives; no new dependency without gate.
+
+**Implementation and test:** [UTE-S-46 / UTE-T-46](FUNCTIONAL-SPECIFICATION.md#ute-s-46)
+
 ## 6. Acceptance, evidence and change process
 
 The release is accepted only when all M requirements have verifiable PASS evidence, all S deviations have written dispositions, no unresolved release-blocking security or data-loss issues remain, and the installation guide has been independently followed on a clean supported system. For 2.0 apply the same gate to M2. A waived requirement must retain its ID and original text, with scope, rationale, risk, approving owner and remediation milestone documented. A missing test is NOT TESTED, never PASS. User acceptance includes UC-01–07 for 1.0 and UC-08 when graphical functionality is released.
@@ -471,7 +514,7 @@ Each evidence record must contain requirements/test IDs, exact build/commit, OS/
 
 | Milestone | Outcome / gate |
 |---|---|
-| 0.1 | Requirements review, dependency/license assessment and engine comparison; build/test foundation and memory-transport terminal |
+| 0.1 | Requirements review, dependency/license assessment, own-library design and reference comparison; build/test foundation and memory-transport terminal |
 | 0.2 | Serial transport, loopback and real hardware verification |
 | 0.3 | VT100 profile scope, byte-level and vttest report |
 | 0.4 | Local POSIX PTY and practical shell |
@@ -484,7 +527,7 @@ Each evidence record must contain requirements/test IDs, exact build/commit, OS/
 | 1.x | Additional platforms/profiles, existing-display X11 forwarding and jump-host evaluation |
 | 2.0 and later | Approved optional managed X11; later providers based on evidence |
 
-Open decisions: exact VT100 conformance subset and geometry; supported Debian releases and hardware; engine/Qt renderer and SSH backend selection; wording of host-key trust/expiry rules; final workload and resource budgets; CRT defaults beyond proposed modern default; X11 trust-domain isolation model; which later protocols merit development. Resolve through recorded evaluation and owner approval; do not silently assume decisions.
+Open decisions: exact VT100 conformance subset and geometry; supported Debian releases and hardware; own-library API, approved GUI foundation and system SSH; wording of host-key trust/expiry rules; final workload and resource budgets; CRT defaults beyond proposed modern default; X11 trust-domain isolation model; which later protocols merit development. Resolve through recorded evaluation and owner approval; do not silently assume decisions.
 
 ## 8. Sources and provenance
 

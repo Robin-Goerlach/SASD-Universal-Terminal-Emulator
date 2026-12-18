@@ -19,7 +19,14 @@ SASD Universal Terminal Emulator is a planned modular, cross-platform applicatio
 - [Customer requirements specification](docs/REQUIREMENTS.md) ([Deutsch](docs/REQUIREMENTS.de.md))
 - [System / functional specification](docs/FUNCTIONAL-SPECIFICATION.md) ([Deutsch](docs/FUNCTIONAL-SPECIFICATION.de.md))
 
-Both documents are version 0.1 drafts for approval, not authorization to implement or claims of verified functionality.
+Planning drafts for approval: requirements/system specification version 0.2, supporting documents version 0.1. No implementation authorization or verified capabilities.
+
+- [Architecture](docs/ARCHITECTURE.md) ([Deutsch](docs/ARCHITECTURE.de.md))
+- [Security architecture](docs/SECURITY.md) ([Deutsch](docs/SECURITY.de.md))
+- [Roadmap](docs/ROADMAP.md) ([Deutsch](docs/ROADMAP.de.md))
+- [Testing strategy](docs/TESTING.md) ([Deutsch](docs/TESTING.de.md))
+- [Dependency evaluation](docs/DEPENDENCY-EVALUATION.md) ([Deutsch](docs/DEPENDENCY-EVALUATION.de.md))
+- [Agent instructions](AGENTS.md) ([Deutsch](AGENTS.de.md))
 
 ## 1. Vision and objectives
 
@@ -137,7 +144,7 @@ Architectural boundaries:
 - **Platform abstraction:** isolate operating-system-specific APIs to keep the portable core testable.
 - **Configuration and diagnostics:** versioned profile schemas, bounded logging, safe defaults and actionable error messages.
 
-Prefer composition and clear interfaces over duplicated terminal implementations. A terminal engine such as [libvterm](https://www.leonerd.org.uk/code/libvterm/) should be evaluated against the compatibility requirements; an interchangeable engine interface preserves the option of future SASD-owned implementation where justified.
+Library-first: SASD-owned shared terminal core and independent DEC VT/xterm libraries under MIT; existing engines such as libvterm and Contour reference-only. Cohesive transport/session/support libraries may later be extracted. Presentation handlers only invoke application methods; business logic and validation testable without GUI. See [architecture](docs/ARCHITECTURE.md).
 
 ## 7. SASD Screen Design Philosophy
 
@@ -178,15 +185,15 @@ All remote input, terminal escape sequences, connection profiles and external co
 | Additional Linux target | ARM64/Raspberry Pi, subject to packaging and hardware tests |
 | Later platforms | Windows and macOS through platform adapters |
 | Core language | C++20 |
-| Desktop framework | Qt 6 |
+| Desktop framework | Open; Qt 6 only an exception candidate after approval |
 | Build system | CMake |
-| Serial communication | Qt Serial Port and platform interfaces |
-| Terminal engine | Evaluate libvterm versus a controlled own implementation |
-| Remote SSH | Evaluate OpenSSH integration or a maintained SSH library |
+| Serial communication | Own adapter over native OS APIs; Qt Serial Port not approved |
+| Terminal engine | SASD-owned libraries: common core, VT, xterm |
+| Remote SSH | Own process adapter for approved maintained system SSH capability; no bespoke cryptography |
 | Local terminals | POSIX PTY; later Windows ConPTY |
 | Test infrastructure | CTest and a suitable C++ test framework; vttest and protocol fixtures |
 
-These are proposed technical directions rather than a finalized dependency list. Decisions must account for portability, security maintenance, performance, documentation, and third-party licensing and redistribution conditions before adoption.
+Own implementation and thin presentation are owner directions; toolchain, GUI foundation and external capabilities remain candidates. No external component without documented exception approval; see [dependency evaluation](docs/DEPENDENCY-EVALUATION.md).
 
 ## 10. Development roadmap
 

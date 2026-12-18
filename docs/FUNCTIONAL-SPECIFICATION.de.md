@@ -2,7 +2,7 @@
 
 [English](FUNCTIONAL-SPECIFICATION.md) | Deutsch · [Lastenheft](REQUIREMENTS.de.md)
 
-**Version:** 0.1 · **Stand:** 18.12.2026 · **Status:** Entwurf zur Freigabe
+**Version:** 0.2 · **Stand:** 18.12.2026 · **Status:** Entwurf zur Freigabe
 
 ## 1. Zweck, Status und Nachverfolgbarkeit
 
@@ -12,8 +12,10 @@ Repository-README und Recherche vom 18.12.2026 bilden den Planungskontext. Prüf
 
 ## 2. Architekturentwurf
 
+**Revision 0.2:** Verbindlich eigener gemeinsamer Terminalkern und separate VT-/xterm-Bibliotheken; dünne GUI delegiert an Headless-Anwendungsdienste. Die detaillierte Zielstruktur und Abhängigkeitsregeln in [ARCHITECTURE.de.md](ARCHITECTURE.de.md) präzisieren den folgenden konzeptionellen Entwurf. Keine Fremdengineintegration oder implizite Toolkitfreigabe. Siehe [Abhängigkeitsevaluation](DEPENDENCY-EVALUATION.de.md).
+
 ```text
-Dashboard / Profileditor / Arbeitsbereich (Qt)
+Dashboard / Profileditor / Arbeitsbereich (freigegebene GUI)
            | typisierte Nutzeraktionen, lesender View-Zustand
         SessionManager  ---- ProfileRepository / CredentialService
            | explizite Sitzungs-ID, Generation, Policy-Entscheidungen
@@ -32,7 +34,7 @@ Dashboard / Profileditor / Arbeitsbereich (Qt)
 
 Abhängigkeitsrichtung: UI darf Anwendungskontrakte nutzen; Controller hängen von Engine-, Transport- und Plattformdienstschnittstellen ab; Adapter implementieren sie. Engine und Bildschirmzustand besitzen keine Sockets, Zugangsdatenbanken oder GUI-Widgets. Transport parst keine VT-Sequenzen. Von der Engine erzeugte Protokollantworten durchlaufen den Controller; lokale Nebenwirkungsanforderungen gehen durch die Policy, niemals direkt vom Parser zum OS. X11-Kanäle sind keine Zeichenstromtransporte. Kein X11-Providerpaket als Kernvoraussetzung.
 
-### 2.1 Vorgeschlagene Quellstruktur (in 0.1 freizugeben)
+### 2.1 Konzeptionelle Verantwortungsbereiche (Zielpfade siehe ARCHITECTURE.de.md) (in 0.1 freizugeben)
 
 | Bereich | Verantwortung |
 |---|---|
@@ -42,12 +44,12 @@ Abhängigkeitsrichtung: UI darf Anwendungskontrakte nutzen; Controller hängen v
 | src/core/config | Versioniertes Profil-/Workspace-Modell, Validierungs- und Migrationskontrakte |
 | src/infra/transports | Speicher-/Test-, Serial-, Raw-TCP-, Telnet-, SSH- und PTY-Implementierungen |
 | src/infra/platform | OS-spezifische Geräte-, Prozess-, Credential- und Dateisystemimplementierung |
-| src/ui | Qt-Dashboard, Standard-/Expert-Editor, Tabs, View-Bindung, Zellrenderer, Barrierefreiheit |
+| src/ui | GUI-Dashboard, Standard-/Expert-Editor, Tabs, View-Bindung, Zellrenderer, Barrierefreiheit |
 | src/graphics (später) | X11-Provider und Serverüberwachung; optional gebaut/paketiert |
 | tests | Unit-, Integration-, Fixture-, Fuzz-, manuelle und Hardware-Nachweise |
 | docs | Zweisprachige Anforderungen, Architektur/ADRs, Kompatibilität und Release Notes |
 
-C++20 und CMake/CTest als aktuelle Richtung; Qt 6 für GUI und Qt Serial Port als Kandidat. Komposition, RAII und explizite Eigentümerschaft bevorzugen. Kein neues dynamisches Plugin-ABI für 1.0; Compile-time-Fabriken und Schnittstellen. Qt-GUI-Typen sinnvollerweise aus portablen Emulationskontrakten fernhalten. Thread-Affinität, Lebensdauer, Fehler und Sicherheitsinvarianten öffentlicher Schnittstellen dokumentieren. Kommentare erläutern nicht offensichtliche Entscheidungen statt redundanter Syntax.
+C++20/CMake/CTest vorgeschlagen; native OS-APIs bevorzugen, GUI-Toolkit ausschließlich nach Freigabe, Headless-Build ohne GUI. Komposition, RAII, expliziter Besitz und typisierte Fehler; kein dynamisches Plugin-ABI in 1.0; portable Schnittstellen ohne Widget-/OS-Typen. Öffentliche Kontrakte, Lebensdauer und Invarianten dokumentieren; Kommentare erklären Entscheidungen.
 
 ### 2.2 Schnittstellen und Besitzverhältnisse (konzeptionell, keine fixierten Signaturen)
 
@@ -96,20 +98,20 @@ Vorgeschlagene Linux-Pfade: Konfiguration unter `$XDG_CONFIG_HOME/sasd/ute` (Fal
 
 | Evaluation | Kandidaten und Verfahren | Ergebnis / Stop-Gate |
 |---|---|---|
-| E-01 | Fixierte Releases von libvterm, Contour, Qt, Qt Serial Port, OpenSSH/libssh/libssh2 auditieren; QTermWidget/VTE als Vergleich | Lizenz/SBOM, gepflegter Upstream, Integrationsmodell, ungeklärte Pflichten blockieren Übernahme |
-| E-02 | libvterm + Qt-Prototyp, Speichertransport, Snapshot, Antworten, Tastatur und Limits | Reproduzierbarer Build und Pflichtumfang; API-Lücken vermerken |
-| E-03 | Contour-Backend mit gleichen Fixtures und Last | API-Isolation, Abhängigkeiten, Sicherheit, Korrektheit und Aufwand vergleichen; kein Sieger vor Ergebnissen |
+| E-01 | Toolchain, OS, GUI-/Prozessausnahmen versionsgenau prüfen | Register, Lizenz/SBOM, Freigabe; keine ungenehmigte Abhängigkeit |
+| E-02 | Eigener gemeinsamer Terminalkern + VT-Bibliothek mit Speichertransport | Reproduzierbarer Headless-Build, eigener Byte-/Zell-/Antwortnachweis und Limits |
+| E-03 | Black-Box-Vergleich eigener Szenarien mit Referenzprogrammen | Verhaltensmatrix und gemessene Leistung; keine Engineintegration |
 | E-04 | DEC-Handbücher, xterm, Tera Term und Kermit plus vttest | Freigegebenes VT100-Manifest; Referenzvergleiche bei Widerspruch zur Spezifikation nicht normativ |
-| E-05 | Qt Serial Port gegen native APIs; tio/minicom/CuteCom zum Vergleich | Reale RS-232-/USB-Seriell- und Loopback-Nachweise; elektrische Einschränkungen dokumentieren |
-| E-06 | OpenSSH-Kindprozess gegen gepflegte SSH-Bibliothek | Identitätsprüfung/Auth/PTY/Abbruch und mögliches X11; scheitert, falls Hostvertrauen nicht ohne Bypass steuerbar |
-| E-07 | Qt Widgets gegen Qt Quick/QML; eigenständiges SASD-UI-Design | Bedienbarkeit/Barrierefreiheit, Renderer-Integration, Tastaturfokus, Komplexität |
+| E-05 | Native Serial-APIs und realer Loopback; externe Optionen nur Ausnahmevergleich | Reale RS-232-/USB-Seriell-Nachweise und elektrische Einschränkungen |
+| E-06 | Gepflegte System-SSH-Fähigkeit über eigenen Prozessadapter | Identitätsprüfung/Auth/PTY/Abbruch; sonst zurückstellen, keine eigene Kryptografie |
+| E-07 | Native/eigene GUI-Grundlage oder Qt als Ausnahmekandidat | Freigabe, Bedienbarkeit/Barrierefreiheit, Headless-Grenze |
 | E-08 | Optionale CRT-Effekte; CPU/GPU-Aufwand, Lesbarkeit, DPI | Standard/Opt-in entscheiden, keine Protokolländerung sicherstellen |
 | E-09 | Parser-Ressourcengrenzen, Sanitizer und Fuzz-Harness | Grenzen greifen; ungelöster Absturz oder Policy-Bypass blockiert Release |
 | E-10 | Vorhandener X-Server + SSH-Forwarding, Xephyr, Xwayland/X.Org soweit passend | Providerfähigkeiten, Authentifizierung, Prozessbesitz und Vertrauensbereichsnachweise; späteres Gate |
 | E-11 | tmux/Screen, Xpra | Persistenzsemantik und Sicherheit; kein neuer Multiplexer im MVP |
 | E-12 | Debian x86-64 zuerst, Ubuntu/Rocky/ARM64 später; Windows ConPTY/macOS XQuartz später | Plattformmatrix, Paketierung und reale Hardware; keine Supportzusage allein aus Cross-Compile |
 
-Anfangspräferenz: zuerst libvterm, dann Contour. QTermWidget (Lizenzprüfung nötig), VTE (Toolkit-Kopplung), xterm.js/Electron (anderer GUI-Footprint) bleiben Vergleichskandidaten; vollständige Parser-Neuentwicklung oder Fork eines ganzen Emulators erfordert eigenes ADR. PuTTY, Tera Term, Kermit, xterm, Tabby, electerm, WezTerm und WindTerm dienen Vergleichen; MobaXterm, SecureCRT, ZOC und cool-retro-term liefern Bedien-/Darstellungskonzepte, keine Kopie proprietärer UI oder nicht freigegebener Assets/Code. Weitere Kandidaten siehe Marktrecherche. Auswahl, verworfene Alternativen, getestete Versionen, Lizenzen, Grenzen, Aufwand und Auftraggeberfreigabe dokumentieren. Permissive Hauptprojektlizenz nicht mit Rechten an allen transitiven Dateien gleichsetzen.
+Auftraggeberentscheidung: eigene SASD-Engine-Bibliotheken; libvterm, Contour, QTermWidget, VTE, xterm.js und weitere nur Verhaltens-/Konzeptreferenzen. Kein Kopieren, Fork, Übersetzen oder struktureller Nachbau. Unabhängige Spezifikation und Fixtures; zulässiges Quellstudium protokollieren. Siehe [Abhängigkeitsevaluation](DEPENDENCY-EVALUATION.de.md).
 
 ## 4. Sicherheits- und Fehlermodell
 
@@ -244,7 +246,7 @@ Vorgeschlagene Abläufe: UC-01 Serial → Gerät/Parameter → öffnen → Konso
 
 **Anforderung:** [UTE-R-10](REQUIREMENTS.de.md#ute-r-10) · **Priorität / Meilenstein:** M / 0.2
 
-**Umsetzung:** Qt Serial Port und OS-API evaluieren; asynchrone I/O, validierte Einstellungen und begrenzte Warteschlangen; Rechte über OS, niemals sudo.
+**Umsetzung:** Native OS-APIs, eigener asynchroner Adapter, validierte Einstellungen und begrenzte Warteschlangen; Rechte über OS, niemals sudo.
 
 **UTE-T-10 – Verifikation:** PTY-Paar und Hardware-Loopback; Baudrate/Parität/Fluss, Break-Fähigkeit und rohe/angepasste Zeilenenden prüfen.
 
@@ -304,7 +306,7 @@ Vorgeschlagene Abläufe: UC-01 Serial → Gerät/Parameter → öffnen → Konso
 
 **Anforderung:** [UTE-R-15](REQUIREMENTS.de.md#ute-r-15) · **Priorität / Meilenstein:** M / 0.6
 
-**Umsetzung:** OpenSSH-Prozess gegen libssh/libssh2 evaluieren; gepflegtes Backend, eigener Hostschlüssel-Entscheidungs- und Authentifizierungsdialog; keine unsicheren Overrides.
+**Umsetzung:** Separat installierte gepflegte System-SSH-Fähigkeit (OpenSSH-Prozess als Kandidat) nach Freigabe orchestrieren; Identität/Auth/Abbruch belegen, keine unsicheren Overrides oder eigene Kryptografie.
 
 **UTE-T-15 – Verifikation:** Kontrollierter SSH-Server: Erstzugriff, Schlüsselübereinstimmung, Konflikt, falsches Passwort, Schlüsselanmeldung, Resize, Netzverlust und Abbruch.
 
@@ -364,7 +366,7 @@ Vorgeschlagene Abläufe: UC-01 Serial → Gerät/Parameter → öffnen → Konso
 
 **Anforderung:** [UTE-R-20](REQUIREMENTS.de.md#ute-r-20) · **Priorität / Meilenstein:** M / 0.9
 
-**Umsetzung:** Qt-Arbeitsrahmen mit gemeinsamem Profilformular, Protokollpanels, Expertenbereichen und Validierung; keine doppelte Einstellungslogik.
+**Umsetzung:** Freigegebener GUI-Arbeitsrahmen, gemeinsames Profilformular, Protokollpanels und Expertenbereiche; Eingaben an Anwendung delegieren, Validierung dort.
 
 **UTE-T-20 – Verifikation:** Aufgaben nur per Tastatur; Standard/Expert wechseln ohne Eingabeverlust; Navigation nach Verbindungsfehler prüfen.
 
@@ -376,7 +378,7 @@ Vorgeschlagene Abläufe: UC-01 Serial → Gerät/Parameter → öffnen → Konso
 
 **Anforderung:** [UTE-R-21](REQUIREMENTS.de.md#ute-r-21) · **Priorität / Meilenstein:** M / 0.9
 
-**Umsetzung:** Qt-Accessibility-APIs und Text-/Rasterrepräsentation evaluieren; sichtbarer Fokus, skalierbare Schrift, lokale Suche/Auswahl.
+**Umsetzung:** Accessibility-APIs der freigegebenen GUI und Text-/Rasterrepräsentation evaluieren; sichtbarer Fokus, skalierbare Schrift, lokale Suche/Auswahl.
 
 **UTE-T-21 – Verifikation:** Tastaturablauf, Screenreader-Grundbedienung, 100/200% DPI, Kontrastprüfung, Suche ohne Transportausgabe.
 
@@ -496,7 +498,7 @@ Vorgeschlagene Abläufe: UC-01 Serial → Gerät/Parameter → öffnen → Konso
 
 **Anforderung:** [UTE-R-31](REQUIREMENTS.de.md#ute-r-31) · **Priorität / Meilenstein:** M / 1.0
 
-**Umsetzung:** C++20/Qt6/CMake vorgeschlagen, CTest, Paket für validierte Debian-Ziele, Desktop-Eintrag und XDG-Nutzerverzeichnisse; keine Cloud-Checks beim Start.
+**Umsetzung:** C++20/CMake/CTest vorgeschlagen, genehmigte GUI-Grundlage, Paket für verifizierte Debian-Ziele, Desktop-Eintrag/XDG; keine Cloud-Checks beim Start.
 
 **UTE-T-31 – Verifikation:** Frische VM installieren, lokale/Serial-Tests offline, Upgrade, De-/Neuinstallation; Paketabhängigkeiten erfassen.
 
@@ -636,6 +638,55 @@ Vorgeschlagene Abläufe: UC-01 Serial → Gerät/Parameter → öffnen → Konso
 
 **Status:** NOT TESTED
 
+
+### UTE-S-43
+
+**Anforderung:** [UTE-R-43](REQUIREMENTS.de.md#ute-r-43) · **Priorität / Meilenstein:** M / 0.1
+
+**Umsetzung:** Unabhängige Spezifikationen und eigene Fixtures; zulässiges Quellstudium dokumentieren; Clean-Room-inspirierte Trennung soweit möglich. Zweifelhafte Änderungen isolieren; Abhängigkeitspolitik beachten.
+
+**UTE-T-43 – Verifikation:** Herkunftsnachweise, Abhängigkeitsgraph, Build-/Paketinhalt auditieren; Beiträge auf ungenehmigten Fremdcode prüfen.
+
+**Soll-Ergebnis:** Herkunft, Build-/Abhängigkeitsinventar und Beitragshistorie prüfen; keine integrierte fremde Terminalimplementierung oder nicht genehmigte Abhängigkeit; Referenzbeobachtungen getrennt vom Code.
+
+**Status:** NOT TESTED
+
+### UTE-S-44
+
+**Anforderung:** [UTE-R-44](REQUIREMENTS.de.md#ute-r-44) · **Priorität / Meilenstein:** M / 0.1
+
+**Umsetzung:** Unabhängige CMake-Targets im Monorepo; öffentliche Kontrakte/private Implementierung; gemeinsames Verhalten nach Tests extrahieren; kein vorzeitiges dynamisches ABI/Repo-Split.
+
+**UTE-T-44 – Verifikation:** Bibliotheks-/Beispieltargets ohne GUI bauen; öffentliche Kontrakte, Graph und VT-/xterm-Regressionen soweit eingeführt testen.
+
+**Soll-Ergebnis:** Jede implementierte Bibliothek ohne GUI separat build-/testbar, mit öffentlicher dokumentierter Schnittstelle, Lizenz, Abhängigkeiten und Beispielnutzer; keine Zyklen oder doppelte gemeinsame Parserlogik.
+
+**Status:** NOT TESTED
+
+### UTE-S-45
+
+**Anforderung:** [UTE-R-45](REQUIREMENTS.de.md#ute-r-45) · **Priorität / Meilenstein:** M / 0.1
+
+**Umsetzung:** Anwendungsfall-API mit typisierten Ergebnissen/offenen Entscheidungen; Fakes injizieren; UI delegiert; bei Nutzung erneut prüfen; Renderer ändert Modell nicht.
+
+**UTE-T-45 – Verifikation:** Headless ungültiges/gültiges Profil, Rechte/Sitzungsübergänge; Dispatch-Spy für Button/Menü/Shortcut; keine verbotenen Include-/Link-Kanten prüfen.
+
+**Soll-Ergebnis:** Gleiche Aktion per Button, Shortcut oder Headless-Harness liefert identisches validiertes Ergebnis; Anwendungstests ohne Display; kein Widget ruft Transport, Persistenz oder Policy direkt auf.
+
+**Status:** NOT TESTED
+
+### UTE-S-46
+
+**Anforderung:** [UTE-R-46](REQUIREMENTS.de.md#ute-r-46) · **Priorität / Meilenstein:** M / 0.1
+
+**Umsetzung:** Native Serial-/PTY-/Socketadapter; GUI-Grundlage, Credential-Speicher und SSH-/X11-Prozessfähigkeiten separat bewerten; alle Fremdabhängigkeiten per Gate.
+
+**UTE-T-46 – Verifikation:** Build, tatsächliche Links/Prozesse, Paket/SBOM mit genehmigtem Register vergleichen; SSH-Sicherheit nachweisen oder blockiert markieren.
+
+**Soll-Ergebnis:** Genehmigtes Abhängigkeitsregister dokumentiert Zweck, Version, Lizenz, Notwendigkeit, Distribution/Link-/Prozessmodell und Alternativen; keine neue Abhängigkeit ohne Gate.
+
+**Status:** NOT TESTED
+
 ## 7. Testdurchführung und Release-Nachweise
 
 Jeder UTE-T-XX-Nachweis ist geplant, nicht ausgeführt. Deterministische Byte-Fixtures enthalten exakte Eingabe, Fragmentierungsgrenzen, Sollraster/Cursor/Modi/Antworten und erwartete Nebenwirkungen. Bildschirmzustand getrennt vom gerenderten Screenshot prüfen. Reale Transportmitschnitte soweit passend abgleichen. Integrationstests nutzen isolierte Endpunkte und Wegwerfkonten; feindselige Eingaben nie gegen Produktivsysteme testen. Unit-, Integrations-, Hardware-, Sanitizer-/Fuzz-Tests sowie manuelle Barrierefreiheits-/Kompatibilitätschecklisten pflegen. Jeder Defekt erhält soweit möglich ein minimiertes Fixture.
@@ -660,7 +711,7 @@ Vorschlag Nachweisdatei: `tests/evidence/<release>/<test-id>-<platform>.md` mit 
 
 | Phase | Liefergegenstand | Gate |
 |---|---|---|
-| 0.1 | ADRs E-01–04/E-07, Build-Grundgerüst, Testtransport, Kernschnittstellen, minimales Qt-Fenster | Lizenzreview plus sauberer Build/Test und Fixture-Nachweis; Auftraggeber genehmigt Engine-Wahl |
+| 0.1 | ADRs E-01–04/E-07, Headless-Build, eigener Terminalkern, Testtransport, Anwendungsschnittstelle, optionale freigegebene Minimal-GUI | Lizenzreview, sauberer Build/Test, Fixtures und Headless-Nachweis |
 | 0.2 | Serial-Adapter, UI-Einstellungen, Hardware/Rechte | Realer Adapter und Negativfälle bestehen |
 | 0.3 | VT100-Manifest und Profilverhalten | vttest/Fixtures entsprechen freigegebenem Umfang; Abweichungen dokumentiert |
 | 0.4 | POSIX-PTY | Shell, Resize, Signale und Kindprozesslebenszyklus bestehen |
@@ -686,7 +737,7 @@ Vorschlag Nachweisdatei: `tests/evidence/<release>/<test-id>-<platform>.md` mit 
 | X11 unterläuft lokale Isolation | Funktion aus, kontrollierte Provider/Zugangsdaten, unabhängige Isolationsbewertung; kein Release ohne Pflichtnachweis |
 | Umfangswachstum/Portierungsaufwand | Debian-Kern zuerst; neues Protokoll/Plattform braucht ADR, freigegebene Anforderungen und Tests |
 
-Vor Programmierfreigabe: Auftraggeberreview beider Spezifikationen, VT100-Pflichtumfang, Referenzhardware und unterstütztes OS festlegen, vorgeschlagene Limits/Benchmarks abstimmen, Experimentumfang E-01–E-09 definieren und aktuelle Versionen geltender SASD-Standards bestimmen. Konkrete Bibliotheken erst nach Nachweisen wählen. Vor X11-Aufnahme Bedrohungsmodell und Provider-Weitergabe-/Berechtigungsanforderungen separat evaluieren.
+Vor Programmierfreigabe: Auftraggeberreview beider Spezifikationen, VT100-Pflichtumfang, Referenzhardware und unterstütztes OS festlegen, vorgeschlagene Limits/Benchmarks abstimmen, Experimentumfang E-01–E-09 definieren und aktuelle Versionen geltender SASD-Standards bestimmen. Eigenbibliotheken entwerfen; externe Grundlagen nur nach Nachweisen und Freigabe. Vor X11-Aufnahme Bedrohungsmodell und Provider-Weitergabe-/Berechtigungsanforderungen separat evaluieren.
 
 Beide Sprachversionen, Anforderungen, Umsetzung, Tests und Kompatibilitätsnachweise in derselben Änderung aktualisieren; IDs und Historie erhalten, neue IDs für neuen Umfang anhängen. Abhängigkeitsupdates benötigen Schwachstellen- und Lizenzreview, fixierte Version und Regressionsergebnisse. Defekte und Architekturentscheidungen mit UTE-IDs verknüpfen. Restlücken in Release Notes dokumentieren. Auftraggeber genehmigt Releaseumfang/Nachweise; Speichern eines Entwurfs in Git ist keine Implementierungs- oder Distributionsfreigabe.
 
