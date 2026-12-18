@@ -15,6 +15,8 @@ Eigenständiger SASD-MIT-Code und synthetische Fixtures, abgeleitet aus den Proj
 
 Feste Slot- und Chunkgrenzen sind Prototypentscheidungen (noch kein konfigurierbares Gesamtbudget). Je Memory-RX-/TX-Puffer weiterhin maximal 4 MiB logische Nutzdaten, keine Prozessspeicherobergrenze. Serialisierung durch den Aufrufer und gültige Spans erforderlich; geliehene Adapterpointer nach Fehler, Schließen oder Abbruch nicht weiterverwenden. Kein echtes I/O, Credentials, Vertrauensfreigaben, GUI, VT-/ANSI-Kompatibilitäts- oder Thread-Sicherheitsnachweis.
 
+- Ein expliziter Abbruch prüft zuerst den aktuellen Adapterzustand. Ist dieser durch einen externen Fehler oder Schließen bereits getrennt, wird kein Abbruchaufruf ausgeführt: die Sitzung wechselt in failed, gibt den Adapter frei und meldet einen typisierten Transportfehler. Explizites Schließen bestätigt weiterhin den Fehlerzustand.
+
 ## Build und Nachweis
 
 Root-Befehle in [Phase 0.1](../../docs/PHASE-0.1.de.md) verwenden. Vorgesehene CTest-Einträge: `session.contract` (nur Testdouble), `session.memory` (echte Memory-Integration), `session.example` (synthetischer Text). Das Beispiel gibt UTE aus.

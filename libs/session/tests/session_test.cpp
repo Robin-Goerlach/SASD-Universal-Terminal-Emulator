@@ -237,6 +237,35 @@ int failures() {
     return 0;
 }
 
+int abortAfterExternalDisconnect() {
+    // The logical session has not yet observed the adapter's external failure.
+    // An abort must detect the actual adapter state before issuing a call.
+    Probe closed, failed;
+    se::Sessions sessions;
+    auto opened = sessions.openSession(1, std::make_unique<Fake>(closed));
+    CHECK(opened.token);
+    auto token = *opened.token;
+    closed.state = tr::State::closed;
+    const auto already_closed = sessions.abortSession(token);
+    CHECK(already_closed.error == se::Error::transport_error);
+    CHECK(already_closed.transport_error == tr::Error::invalid_state);
+    CHECK(closed.aborts == 0 && closed.destructions == 1);
+    CHECK(stateIs(sessions.getSessionSnapshot(token), se::State::failed));
+    CHECK(sessions.closeSession(token).error == se::Error::none);
+
+    opened = sessions.openSession(1, std::make_unique<Fake>(failed));
+    CHECK(opened.token);
+    token = *opened.token;
+    failed.state = tr::State::failed;
+    const auto already_failed = sessions.abortSession(token);
+    CHECK(already_failed.error == se::Error::transport_error);
+    CHECK(already_failed.transport_error == tr::Error::aborted);
+    CHECK(failed.aborts == 0 && failed.destructions == 1);
+    CHECK(stateIs(sessions.getSessionSnapshot(token), se::State::failed));
+    CHECK(sessions.closeSession(token).error == se::Error::none);
+    return 0;
+}
+
 int maximum() {
     // All sixteen slots may be connected at once without sharing state.
     std::array<Probe, se::Sessions::max_sessions> probes{};
@@ -253,5 +282,5 @@ int maximum() {
 } // namespace
 
 int main() {
-    if (lifecycle() != 0 || failures() != 0 || maximum() != 0) return 1;
+    if (lifecycle() != 0 || failures() != 0 || abortAfterExternalDisconnect() != 0 || maximum() != 0) return 1;
 }

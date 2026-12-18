@@ -4,7 +4,7 @@
 
 **Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: Planungsentwurf zur Freigabe**
 
-> **Implementierungsstand 18.12.2026:** [Phase 0.1 – Build, Kern-API und Teilnachweis](PHASE-0.1.de.md). P02/P03/einfacher P04 sind begonnen und lokal getestet; die vollständigen Gates bleiben offen. Die nachfolgenden Planungsangaben sind keine vollständige Funktionsabnahme.
+> **Implementierungsstand:** [Phase 0.1 – Prototyp und Gate-Teilnachweis](PHASE-0.1.de.md). P02/P03/einfacher P04/P06/P07 sind implementiert und direkt getestet; P09-Prüfung begonnen, CMake-/CTest-Wiederholungsprüfung weiterhin blockiert. P01/P05/P08 und vollständige Gate-Abnahme bleiben offen. Die nachfolgenden Planungsangaben sind keine vollständige Funktionsabnahme.
 
 
 ## 1. Planung und Freigabe

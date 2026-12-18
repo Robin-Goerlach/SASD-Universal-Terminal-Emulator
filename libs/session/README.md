@@ -15,6 +15,8 @@ Original SASD MIT code and synthetic fixtures, derived from the project specific
 
 The fixed slot and chunk limits are prototype decisions (no configurable aggregate budget yet). The maximum logical queue payload remains 4 MiB per Memory RX/TX queue, not a process memory cap. Caller serialization and valid spans are required; do not retain borrowed adapter pointers after failure, close or abort. No real I/O, credentials, trust grants, GUI, VT/ANSI compatibility or thread-safety claim.
 
+- An explicit abort first checks the current adapter state. If an external peer/adapter failure or closure has already disconnected it, no abort call is issued: the session enters failed, releases the adapter and reports a typed transport error. Explicit close of the failed session still acknowledges it.
+
 ## Build and evidence
 
 Use the root commands in [Phase 0.1](../../docs/PHASE-0.1.md). Intended CTest entries: `session.contract` (fake only), `session.memory` (real in-memory integration), `session.example` (synthetic text). The sample prints UTE.

@@ -4,7 +4,7 @@ English | [Deutsch](ROADMAP.de.md)
 
 **Version:** 0.2 · **Date / Stand:** 2026-12-18 · **Status: design draft for approval**
 
-> **Implementation status 2026-12-18:** [Phase 0.1 – build, core API and partial evidence](PHASE-0.1.md). P02/P03/basic P04 have begun and were locally tested; full gates remain open. The planning material below is not complete feature acceptance.
+> **Implementation status:** [Phase 0.1 – prototype and partial gate evidence](PHASE-0.1.md). P02/P03/basic P04/P06/P07 are implemented and directly tested; P09 review has begun, with CMake/CTest re-verification still blocked. P01/P05/P08 and full gate acceptance remain open. The planning material below is not complete feature acceptance.
 
 
 ## 1. Planning and authorization

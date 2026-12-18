@@ -184,3 +184,51 @@ echo "$mode headless output PASS"
 | Vollständiger Checkout-Build, Remote-CI, Allokationsfehlerinjektion, Sanitizer, Fuzzing, echte parallele/asynchrone Verarbeitung, Performance, andere Plattformen | NOT TESTED |
 
 Teilnachweis für UTE-T-01/18/22/25/28/29/39/43/44/45/46 und den Headless-Aspekt von T-47. Der vertikale ASCII-/Memory-Prototyp läuft nun über die öffentliche Anwendungs-API bis zum besitzenden Bildschirm-Snapshot. Keine vollständige Phasenabnahme: CMake-/CTest-Wiederholungsprüfung und P01-/P09-Nachweisprüfung offen; nur synchrone Memory-/Testdouble-Komposition, keine GUI/VT oder echtes I/O. P05 und P08 haben eigene Umfangsgates; kein Release oder Phasenwechsel. Nächster Schritt: tatsächliche CMake-/CTest-Verifikation in einer bereits freigegebenen Umgebung nachholen, danach verbleibende Phase-0.1-Gates prüfen, bevor eine Funktionserweiterung vorgeschlagen wird.
+
+## Fünfter Schritt: P09 gezielte Fehlerpfad- und Gate-Prüfung
+
+Ausgangscommit: `a9ecd9a5fdddf235ce1d59e6ecd72bea6d92f207`. Der Regressionstest zum extern getrennten Adapter scheiterte zunächst an der erwarteten Abbruchergebnisprüfung: eine logisch verbundene Sitzung rief abort auf, obwohl der Adapter bereits geschlossen war. Die Korrektur nutzt die tatsächliche Zustandsprüfung von Lesen/Schreiben/Reset erneut; sie meldet den Transportzustandsfehler, gibt den Adapter ohne weiteren Abbruchaufruf frei und erhält den Diagnosebildschirm. Tests decken bereits geschlossenen und bereits fehlerhaften Adapter ab. Explizites Schließen bestätigt weiterhin die fehlerhafte Sitzung.
+
+Isoliertes Programm `ute-allocation-tests` ergänzt (vorgesehener CTest-Eintrag `integration.allocation`, nur bei BUILD_TESTING). Eine eigenständige, single-threaded, einmalig auslösende Ersetzung von gewöhnlichem skalarem/Array-new/delete wird **ausschließlich** in dieses Testprogramm gelinkt. Sie verwendet Standard-C++-/C-Laufzeit-Allokationsfunktionen, keine Produktionshooks und kein externes Testframework. Jeder injizierte Fall prüft tatsächliche Auslösung und deaktiviert den Hook vor Assertions/Logging. Tests beziehen sich auf gewöhnliche Allokationen des Referenz-GCC/libstdc++; kein Nachweis für speziell ausgerichtete Allokationen oder formaler Lecknachweis. Elf Fälle: Terminalobjekt/-raster/-snapshot (3); Memory-RX-/TX-Wachstum (2); Anwendungsfactory/-objekt/-raster/-snapshot/-TX/erneutes Öffnen (6). Rückgabefehler, erhaltene Präfixe, unveränderter Live-Bildschirm oder Fehlerdiagnosezustand, keine veröffentlichte Generation bei fehlgeschlagenem Öffnen und kein Retry/Replay werden geprüft. Die erste Kompilierung des neuen Tests fand zudem einen falschen Test-Membernamen (count statt consumed); der Test wurde korrigiert, nicht der Produktionskontrakt.
+
+Vorhandene Text-Blobs des Quellarbeitsbereichs stimmten mit dem fixierten Parent überein. Debian 13.7 x86-64, UID 1000, G++ 14.2.0 (14.2.0-19), GNU ar 2.44. Die Versuche `cmake -S . -B /tmp/ute-gate-cmake -DUTE_BUILD_GUI=OFF -DBUILD_TESTING=ON` und `ctest --test-dir /tmp/ute-gate-cmake --output-on-failure` lieferten jeweils command not found. /usr, /opt, /home/agent und der lokale APT-Archivcache wurden nach den Werkzeugen geprüft; keine gefunden. Keine Paketinstallation, Downloads, Mindestversionsänderung oder TLS-Umgehung. Das direkte Kompilier-/Linkverfahren des vierten Schritts wurde wie folgt erweitert (temporäres Skript, kein zweites Buildsystem):
+
+```bash
+# From the fourth increment's temporary /tmp/ute-app-verify.sh:
+# use out="/tmp/ute-gate-$mode", insert this compile/link line before the loop,
+# and append allocation-test to the executable list in that loop.
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" "${app_inc[@]}" tests/integration/allocation_failure_test.cpp tests/integration/allocation_probe.cpp "$out/libapplication.a" "$out/libsession.a" "$out/libcore.a" "$out/libmemory.a" -o "$out/allocation-test"
+
+```
+
+Tatsächliche Befehle ab Repository-Wurzel: `bash /tmp/ute-gate-verify.sh Debug` und `bash /tmp/ute-gate-verify.sh Release`. Alle bisherigen Compilerflags (einschließlich -Werror), unabhängigen Archive, zehn bisherigen Programme und der Headless-Ausgabevergleich wurden beibehalten.
+
+| Prüfung | Status |
+|---|---|
+| Debug direkte Kompilierung/Linkung/Ausführung | PASS (11/11 Programme; Headless-Inhaltsvergleich ebenfalls PASS) |
+| Release direkte Kompilierung/Linkung/Ausführung | PASS (11/11 Programme; Headless-Inhaltsvergleich ebenfalls PASS) |
+| Regression zum Abbruch nach externer Trennung | FAIL vor Korrektur; danach PASS in beiden Konfigurationen |
+| Allokationsfehlerinjektion, alle elf tatsächlichen Fehlerfälle | PASS in beiden Konfigurationen |
+| `nm -C --defined-only` aller vier Release-Archive und des Headless-Programms, gefiltert nach sasd::test:: oder definiertem operator new | PASS (keine Treffer); reine Test-Probe-Symbole in allocation-test vorhanden |
+| `ldd /tmp/ute-gate-Release/ute-headless` | PASS (nur Standard-Systemlaufzeit) |
+| Vorhandene SPDX-MIT-Header in Quellen/Headern (23 Dateien) | PASS (Vorhandensein der Header, keine rechtliche Freigabe) |
+| Englisch/deutsche explizite ID-Mengen und aktualisierte Dokumentlinks/-anker | PASS |
+| Aktuelle CMake-/CTest-Konfiguration/Build/Test und GUI-/Testoptionsgates | BLOCKED |
+| Vollständiger Checkout/CI, Sanitizer, Fuzzing, formale Leckanalyse, tatsächliche Generationserschöpfung, asynchrone Parallelität, andere Umgebungen | NOT TESTED |
+
+### Abnahmeprüfung Phase 0.1 (begrenzter freigegebener Umfang)
+
+| Kriterium | Nachweis/Status |
+|---|---|
+| Echtes Root-CMake/Targets und CTest-Registrierungen vorhanden | PASS (Quellreview); tatsächliche aktuelle Konfiguration/CTest BLOCKED |
+| Getrennte Headless-Kern- und Transportbibliotheken und unabhängig gelinkte Kontrakte | PASS (direkter statischer Archiv- und Testdouble-Nachweis; CMake-Graph-Build BLOCKED) |
+| Begrenztes Raster, Cursor und ASCII/C0, Fragmentierung, Reset, ungültige Dimensionen, unveränderlicher Snapshot | PASS (nur Prototypverhalten) |
+| Deterministischer Memory-Adapter, Anwendungslebenszyklus, typisierte Fehler, unabhängige Sitzungen, Generationsprüfungen, durchgängiges Beispiel | PASS (nur synchrone Fixtures) |
+| Kein unbeabsichtigtes Replay oder Weiterarbeiten nach Parser-/Transportfehlern | PASS (abgedeckte Regressionsfälle) |
+| Keine externe Feature-Abhängigkeit/GUI, eigene MIT-Quellen, kein Vendoring/Downloads | PASS (Quell-/Linkreview); vollständige Lizenz-/SBOM- und Standardrevisionsprüfung NOT TESTED |
+| Tatsächliche Build-/Testbefehle, dokumentierte Grenzen und EN/DE-Nachweise | PASS |
+| Vollständiger sauberer Headless-CMake-/CTest-Lauf in freigegebener Umgebung | BLOCKED (vor Abnahme erforderlich) |
+| P05 VT-spezifisches Verhalten und P08 GUI-Evaluation | NOT TESTED (nicht implementiert; außerhalb dieses Schritts) |
+| P01 übergeordnete Standards-/ADR-Gates, P09 verbleibende Nachweise | NOT TESTED als vollständige Gates; exakte Revisionen und Review offen |
+
+Teilfälle zu UTE-T-01/18/22/25/28/29/39/43/44/45/46. Die neuen Tests ersetzen den bisherigen Allokationsinjektionsstatus NOT TESTED nur für die geprüften Fälle; sie beweisen keine vollständige Speichersicherheit. Logische Puffer-Nutzdatengrenzen sind keine Gesamtprozessspeichergrenze. Tokens gelten weiterhin nur innerhalb einer Registry-Lebensdauer; keine asynchronen Ereignisse, echten Geräte, Netzwerk oder GUI. **Phase 0.1 nicht abgenommen/freigegeben:** der fehlende CMake-/CTest-Nachweis ist ein echter Blocker, der durch direkte GCC-Tests nicht aufgehoben wird. Keine spätere Phase oder VT-Escapesequenzverarbeitung eingeführt. Nächstes erforderliches Gate: dokumentierte CMake-Befehle und alle 11 CTest-Einträge in freigegebener Umgebung mit vorhandenen CMake/CTest 3.31.6 oder getesteter kompatibler Version wiederholen, danach Ergebnisse und verbleibende Eigentümerentscheidungen prüfen.

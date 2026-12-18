@@ -184,3 +184,51 @@ echo "$mode headless output PASS"
 | Full checkout build, remote CI, allocation fault injection, sanitizer, fuzzing, true concurrent/asynchronous handling, performance, other platforms | NOT TESTED |
 
 Partial evidence for UTE-T-01/18/22/25/28/29/39/43/44/45/46 and the headless aspect of T-47. The ASCII/Memory vertical prototype now runs through the public application API to an owning screen snapshot. No full phase acceptance: CMake/CTest re-verification and P01/P09 evidence review remain open; only synchronous Memory/test-double composition, no GUI/VT or real I/O. P05 and P08 have their own scope gates; no release or phase transition. Next: restore actual CMake/CTest verification using an already approved environment, then check the remaining Phase 0.1 gates before proposing any expanded feature work.
+
+## Fifth increment: P09 targeted failure-path and gate review
+
+Baseline: `a9ecd9a5fdddf235ce1d59e6ecd72bea6d92f207`. The external-disconnect regression initially failed at the expected abort-result assertion: a logically connected session called abort even when its adapter had already closed. The fix reuses the actual-state guard used for read/write/reset; it reports the transport state error, releases the adapter without an additional abort call, and preserves the diagnostic screen. Tests cover both already-closed and already-failed adapter states. Explicit close of the failed session still acknowledges it.
+
+Added an isolated `ute-allocation-tests` executable (intended CTest entry `integration.allocation`, only under BUILD_TESTING). An original, single-threaded, one-shot replacement of ordinary scalar/array new/delete is linked **only** into this executable. It uses standard C++/C runtime allocation functions, no production hooks, no external test framework. Every injected case checks that the hook actually fired and disarms it before assertions/logging. Tests are specific to ordinary allocations as used by the reference GCC/libstdc++; no aligned-allocation or formal leak proof. Eleven cases: terminal object/grid/snapshot (3); Memory RX/TX growth (2); application factory/object/grid/snapshot/TX/reopen (6). Returned errors, preserved prefixes, unchanged live screen or failed-session diagnostic state, no published generation on failed open, and no retry/replay are checked. The initial new test build also caught a wrong test member name (count instead of consumed); corrected the test, not the production contract.
+
+Existing source workspace text blobs matched the pinned parent. Debian 13.7 x86-64, UID 1000, G++ 14.2.0 (14.2.0-19), GNU ar 2.44. The attempts `cmake -S . -B /tmp/ute-gate-cmake -DUTE_BUILD_GUI=OFF -DBUILD_TESTING=ON` and `ctest --test-dir /tmp/ute-gate-cmake --output-on-failure` each returned command not found. Checked /usr, /opt, /home/agent and the local APT archive cache for the tools; none found. No package install, download, minimum-version change or TLS bypass. The same direct compile/link procedure as in the fourth increment was extended as follows (temporary script, not a second build system):
+
+```bash
+# From the fourth increment's temporary /tmp/ute-app-verify.sh:
+# use out="/tmp/ute-gate-$mode", insert this compile/link line before the loop,
+# and append allocation-test to the executable list in that loop.
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" "${app_inc[@]}" tests/integration/allocation_failure_test.cpp tests/integration/allocation_probe.cpp "$out/libapplication.a" "$out/libsession.a" "$out/libcore.a" "$out/libmemory.a" -o "$out/allocation-test"
+
+```
+
+Actual commands from repository root: `bash /tmp/ute-gate-verify.sh Debug` and `bash /tmp/ute-gate-verify.sh Release`. All previous compiler flags (including -Werror), independent archives, ten prior programs and the headless output comparison were retained.
+
+| Check | Status |
+|---|---|
+| Debug direct compile/link/run | PASS (11/11 executables; headless content check also PASS) |
+| Release direct compile/link/run | PASS (11/11 executables; headless content check also PASS) |
+| External-disconnect abort regression | FAIL before correction; PASS afterwards in both configurations |
+| Allocation injection, all eleven actual failure cases | PASS in both configurations |
+| `nm -C --defined-only` of all four Release archives and headless executable, filtered for sasd::test:: or defined operator new | PASS (no matches); test-only probe symbols present in allocation-test |
+| `ldd /tmp/ute-gate-Release/ute-headless` | PASS (standard system runtime only) |
+| Existing source/header SPDX MIT headers (23 files) | PASS (header presence, not legal clearance) |
+| English/German explicit ID sets and updated document links/anchors | PASS |
+| CMake/CTest current configuration/build/test and GUI/test option gates | BLOCKED |
+| Full checkout/CI, sanitizers, fuzzing, formal leak analysis, actual generation exhaustion, async concurrency, other environments | NOT TESTED |
+
+### Phase 0.1 acceptance review (limited owner-approved scope)
+
+| Criterion | Evidence/status |
+|---|---|
+| Real CMake root/targets and CTest registrations exist | PASS (source review); actual current configure/CTest BLOCKED |
+| Separate headless core and transport libraries and independently linked contracts | PASS (direct static archive and fake-only test evidence; CMake graph build BLOCKED) |
+| Bounded raster, cursor and ASCII/C0, fragmentation, reset, invalid dimensions, immutable snapshot | PASS (prototype behavior only) |
+| Deterministic memory adapter, application lifecycle, typed errors, independent sessions, generation checks, through-path demo | PASS (synchronous fixtures only) |
+| No unintended replay or continued operation after parser/transport faults | PASS (covered regression cases) |
+| No external feature dependency/GUI, own MIT sources, no vendoring/downloads | PASS (source/link review); full license/SBOM and standard revision audit NOT TESTED |
+| Actual build/test commands, documented limitations and EN/DE evidence | PASS |
+| Full clean headless CMake/CTest run on an approved environment | BLOCKED (required before acceptance) |
+| P05 VT-specific behavior and P08 GUI evaluation | NOT TESTED (not implemented; outside this increment) |
+| P01 wider standards/ADR gate, P09 remaining evidence | NOT TESTED as complete gates; exact revisions and review remain open |
+
+Partial UTE-T-01/18/22/25/28/29/39/43/44/45/46 subcases. The new tests supersede the earlier allocation-injection NOT TESTED status only for the tested cases; they do not prove all memory safety. Logical queue payload bounds are not aggregate process memory bounds. Tokens still belong to one registry lifetime; no async events, real devices, network or GUI. **Phase 0.1 not accepted/released:** the missing CMake/CTest proof is a real blocker, not waived by direct GCC tests. No later phase or VT escape parsing introduced. Next required gate: rerun the documented CMake commands and all 11 CTest entries on an authorized environment with existing CMake/CTest 3.31.6 or a tested compatible version, then review results and the remaining owner decisions.

@@ -127,6 +127,11 @@ Result Sessions::abortSession(Token token) noexcept {
     const auto result = validateConnected(token);
     if (result.error != Error::none) return result;
     auto& slot = slots_[token.id - 1];
+    // Cancellation must not call an adapter that is already disconnected.
+    // Observe the external state and release it through the same failure path
+    // as read/write/reset, preserving the diagnostic screen.
+    const auto ready = checkTransport(slot);
+    if (ready.error != Error::none) return ready;
     const auto error = slot.adapter->abort();
     const auto state = slot.adapter->state();
     // Exactly one explicit abort; destruction handles any residual resources.
