@@ -6,7 +6,7 @@
 
 SASD Universal Terminal Emulator is a planned modular, cross-platform application for character-based terminals, serial consoles, remote administration and, in later releases, graphical X11 sessions. Its purpose is to combine the accessibility of a simple terminal emulator with the flexibility required by system administrators, network engineers and researchers working with diverse generations of computer systems.
 
-> **Project status — phase 0.1, headless core prototype:** First ASCII grid/cursor library with tested CMake/CTest build. No installable application or verified terminal compatibility yet. Other capabilities below remain development objectives. See [build and partial evidence](docs/PHASE-0.1.md).
+> **Project status — phase 0.1, headless vertical prototype:** ASCII grid/cursor, Memory transport, session library and headless application service with direct GCC Debug/Release evidence. Early core/transport CMake/CTest builds passed; the session/application CMake/CTest rerun is blocked by the current environment. No installable release or verified terminal compatibility. Other capabilities below remain development objectives. See [build and partial evidence](docs/PHASE-0.1.md).
 
 ### VT100 mode — design concept
 
@@ -245,7 +245,7 @@ English is the primary language for source code and technical documentation. Ger
 
 ## 13. Getting started and contributing
 
-No installable release yet. The [verified headless build guide](docs/PHASE-0.1.md) records toolchain, API, tests and limitations of the core prototype.
+No installable release yet. The [headless build and evidence guide](docs/PHASE-0.1.md) records toolchain, API, tests, current CMake/CTest blocker and limitations. The [application service](app/application/README.md) includes the first complete in-memory headless demonstration.
 
 Suggestions, reproducible bug reports, terminal specifications, compatibility evidence and carefully scoped contributions are welcome. Use GitHub Issues to propose features or report problems. Include the operating system, terminal profile, connection type, expected behavior, observed behavior and sanitized reproduction steps where relevant. Do not include passwords, private keys or confidential session transcripts.
 

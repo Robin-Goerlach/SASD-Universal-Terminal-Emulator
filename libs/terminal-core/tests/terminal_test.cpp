@@ -38,7 +38,14 @@ int main() {
     for (std::size_t row = 0; row < 24; ++row)
         for (std::size_t col = 0; col < 80; ++col) CHECK(cell(initial, col, row) == ' ');
     CHECK(!initial.at(80, 0) && !initial.at(0, 24));
+    CHECK(Terminal::dimensionsValid(1, 1));
+    CHECK(Terminal::dimensionsValid(80, 24));
+    CHECK(Terminal::dimensionsValid(512, 256));
+    CHECK(!Terminal::dimensionsValid(513, 24));
+    CHECK(!Terminal::dimensionsValid(80, 257));
     for (const auto n : {std::size_t{0}, std::numeric_limits<std::size_t>::max()}) {
+        CHECK(!Terminal::dimensionsValid(n, 24));
+        CHECK(!Terminal::dimensionsValid(80, n));
         CHECK(Terminal::create(n, 24).error == Error::invalid_dimensions);
         CHECK(Terminal::create(80, n).error == Error::invalid_dimensions);
     }

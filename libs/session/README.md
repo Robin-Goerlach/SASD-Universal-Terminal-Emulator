@@ -20,3 +20,5 @@ The fixed slot and chunk limits are prototype decisions (no configurable aggrega
 Use the root commands in [Phase 0.1](../../docs/PHASE-0.1.md). Intended CTest entries: `session.contract` (fake only), `session.memory` (real in-memory integration), `session.example` (synthetic text). The sample prints UTE.
 
 See [actual verification](../../docs/PHASE-0.1.md#third-increment-p06-session-library) for GCC direct compile/link and execution and the blocked CMake/CTest rerun. Partial subcases for UTE-T-01/18/22/25/28/29/39/43/44/46 and the headless boundary relevant to T-45/47; not full acceptance.
+
+Application increment: `checkOpen(id, columns, rows)` is a non-allocating preflight used before the application creates an adapter. It checks the ID, slot, generation range and terminal dimensions without reserving or modifying a slot. `openSession` repeats it before checking the adapter; validation remains authoritative in session/core. See [application service](../../app/application/README.md).

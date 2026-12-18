@@ -35,6 +35,8 @@ struct CreateResult;
 class Terminal {
 public:
     static constexpr std::size_t max_columns = 512, max_rows = 256;
+    // The same non-allocating validation is used by application preflight.
+    static bool dimensionsValid(std::size_t columns, std::size_t rows) noexcept;
     static CreateResult create(std::size_t columns = 80, std::size_t rows = 24) noexcept;
     Terminal(const Terminal&) = delete;
     Terminal& operator=(const Terminal&) = delete;

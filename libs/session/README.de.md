@@ -20,3 +20,5 @@ Feste Slot- und Chunkgrenzen sind Prototypentscheidungen (noch kein konfigurierb
 Root-Befehle in [Phase 0.1](../../docs/PHASE-0.1.de.md) verwenden. Vorgesehene CTest-Einträge: `session.contract` (nur Testdouble), `session.memory` (echte Memory-Integration), `session.example` (synthetischer Text). Das Beispiel gibt UTE aus.
 
 Siehe [tatsächliche Verifikation](../../docs/PHASE-0.1.de.md#dritter-schritt-p06-sitzungsbibliothek) zur direkten GCC-Kompilierung, Linkung und Ausführung sowie blockierten CMake-/CTest-Wiederholung. Teilfälle zu UTE-T-01/18/22/25/28/29/39/43/44/46 und der Headless-Grenze zu T-45/47; keine vollständige Abnahme.
+
+Anwendungsschritt: `checkOpen(id, columns, rows)` ist eine nicht allokierende Vorprüfung vor Adaptererzeugung durch die Anwendung. Sie prüft ID, Slot, Generationsbereich und Terminaldimensionen ohne einen Slot zu reservieren oder zu verändern. `openSession` wiederholt sie vor Adapterprüfung; Validierung bleibt maßgeblich in Sitzung/Kern. Siehe [Anwendungsdienst](../../app/application/README.de.md).

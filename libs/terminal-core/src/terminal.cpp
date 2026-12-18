@@ -20,10 +20,14 @@ std::optional<Cell> Snapshot::at(std::size_t column, std::size_t row) const noex
 Terminal::Terminal(std::size_t columns, std::size_t rows)
     : columns_(columns), rows_(rows), cells_(columns * rows) {}
 
-CreateResult Terminal::create(std::size_t columns, std::size_t rows) noexcept {
+bool Terminal::dimensionsValid(std::size_t columns, std::size_t rows) noexcept {
     // Validate before multiplication and allocation. Grid dimensions never change.
-    if (columns == 0 || rows == 0 || columns > max_columns || rows > max_rows ||
-        rows > std::numeric_limits<std::size_t>::max() / columns) {
+    return columns != 0 && rows != 0 && columns <= max_columns && rows <= max_rows &&
+           rows <= std::numeric_limits<std::size_t>::max() / columns;
+}
+
+CreateResult Terminal::create(std::size_t columns, std::size_t rows) noexcept {
+    if (!dimensionsValid(columns, rows)) {
         return {Error::invalid_dimensions, nullptr};
     }
     try {

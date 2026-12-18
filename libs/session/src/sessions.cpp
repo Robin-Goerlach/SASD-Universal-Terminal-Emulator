@@ -60,17 +60,27 @@ Result Sessions::checkTransport(Slot& slot) noexcept {
                                                         : transport::Error::invalid_state});
 }
 
-OpenResult Sessions::openSession(SessionId id, std::unique_ptr<transport::Transport> adapter,
-                                 std::size_t columns, std::size_t rows) noexcept {
-    if (!validId(id)) return {{Error::unknown_session}, std::nullopt};
-    auto& slot = slots_[id - 1];
-    if (slot.state != State::closed) return {{Error::invalid_state}, std::nullopt};
-    if (!adapter || adapter->state() != transport::State::idle) {
-        return {{Error::invalid_transport}, std::nullopt};
-    }
+Result Sessions::checkOpen(SessionId id, std::size_t columns, std::size_t rows) const noexcept {
+    if (!validId(id)) return {Error::unknown_session};
+    const auto& slot = slots_[id - 1];
+    if (slot.state != State::closed) return {Error::invalid_state};
     if (slot.generation == std::numeric_limits<std::uint64_t>::max()) {
         // Never allow an old token to become valid via integer wraparound.
-        return {{Error::generation_exhausted}, std::nullopt};
+        return {Error::generation_exhausted};
+    }
+    if (!terminal::Terminal::dimensionsValid(columns, rows)) {
+        return {Error::terminal_error, terminal::Error::invalid_dimensions};
+    }
+    return {};
+}
+
+OpenResult Sessions::openSession(SessionId id, std::unique_ptr<transport::Transport> adapter,
+                                 std::size_t columns, std::size_t rows) noexcept {
+    const auto ready = checkOpen(id, columns, rows);
+    if (ready.error != Error::none) return {ready, std::nullopt};
+    auto& slot = slots_[id - 1];
+    if (!adapter || adapter->state() != transport::State::idle) {
+        return {{Error::invalid_transport}, std::nullopt};
     }
     auto created = terminal::Terminal::create(columns, rows);
     if (created.error != terminal::Error::none) {

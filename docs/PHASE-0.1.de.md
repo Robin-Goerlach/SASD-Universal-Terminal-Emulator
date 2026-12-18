@@ -116,3 +116,71 @@ done
 | Laufzeitinjektion der Generationserschöpfung, Allokationsfehlerinjektion, Sanitizer, Fuzzing, echte parallele/asynchrone Ereignisverarbeitung, Performance, andere Plattformen | NOT TESTED |
 
 Dies sind Teilfälle zu UTE-T-01/18/22/25/28/29/39/43/44/46 und Headless-Grenznachweis zu T-45/47. Keine vollständige P06-Abnahme: CMake-/CTest-Wiederholungsprüfung offen; keine Policy, asynchronen Callbacks, echten Transporte, VT-/ANSI-/xterm-Kompatibilität oder GUI. P07 als nächstes: dünner Headless-Anwendungsdienst und durchgängiger Anwendungsfalltest; bestehenden synchronen Sitzungskontrakt beibehalten, keine späteren Phasen implementieren. P01/P09 und exakte Revisionen der übergeordneten Standards weiter offen.
+
+## Vierter Schritt: P07 Anwendungsdienst
+
+Ausgangscommit: `3d2c86cc53d709a741a5cfbf756f7e9ecf7c2155`. Siehe [Anwendungs-API und Beispiel](../app/application/README.de.md). Eigenständiger SASD-MIT-Code und unabhängig erstellte synthetische Fixtures; kein Fremdcode/keine neue Abhängigkeit. Die Anwendung besitzt die Registry und erhält vom Composition Root eine vertrauenswürdige Factory-Referenz. Die nicht allokierende Geometrie-/Slotvorprüfung wird mit dem maßgeblichen Erzeugungspfad von Kern/Sitzung geteilt. Ungültige Anfragen rufen die Factory nicht auf. Die Anwendung delegiert bestehenden Lebenszyklus, Generationsprüfung und Byteverarbeitung ohne Regelduplikation; der Headless-Renderer liest nur einen Snapshot. Alle echten Transporte, Policy/Persistenz, GUI, VT-/ANSI-Kompatibilität sowie parallele/asynchrone Aufrufe bleiben außerhalb dieses Schritts.
+
+Umgebung: Debian 13.7 x86-64, UID 1000, G++ 14.2.0 (14.2.0-19), GNU ar 2.44. Die vorhandenen Textdateien stimmten mit sämtlichen Text-Blobs des fixierten Parent-Trees überein, keine verschachtelten Agentenanweisungen; kein vollständiger Git-Checkout. CMake und CTest fehlen weiterhin: `cmake -S . -B /tmp/ute-app-cmake -DUTE_BUILD_GUI=OFF -DBUILD_TESTING=ON` und `ctest --test-dir /tmp/ute-app-cmake --output-on-failure` lieferten jeweils command not found. Keine Paketinstallation, Downloads oder Änderung des CMake-Minimums. Erste Kompilierung des neuen Tests vor Implementierung wie erwartet fehlgeschlagen (Anwendungsheader fehlte); danach lief die gesamte Testsuite in beiden Konfigurationen erfolgreich durch.
+
+Tatsächliche Befehle: `bash /tmp/ute-app-verify.sh Debug` und `bash /tmp/ute-app-verify.sh Release` ab Repository-Wurzel mit dem temporären Skript unten (kein Projekt-Buildsystem). Alle Quellen mit Warnungen als Fehler kompiliert, vier statische Archive gebaut, Anwendungs-Kontrakttest ohne Memory gelinkt, alle Tests/Beispiele ausgeführt und die beiden Inhaltszeilen der Demoausgabe verglichen (Shell-Befehlssubstitution entfernt den abschließenden Zeilenumbruch).
+
+```bash
+#!/bin/bash
+set -euo pipefail
+mode="$1" # Debug or Release
+out="/tmp/ute-app-$mode"
+mkdir -p "$out"
+flags=(-std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror)
+case "$mode" in
+ Debug) flags+=(-O0 -g);;
+ Release) flags+=(-O3 -DNDEBUG);;
+ *) exit 2;;
+esac
+core_inc=(-Ilibs/terminal-core/include)
+transport_inc=(-Ilibs/transport-memory/include)
+session_inc=(-Ilibs/session/include)
+g++ "${flags[@]}" "${core_inc[@]}" -c libs/terminal-core/src/terminal.cpp -o "$out/core.o"
+g++ "${flags[@]}" "${transport_inc[@]}" -c libs/transport-memory/src/memory.cpp -o "$out/memory.o"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" -c libs/session/src/sessions.cpp -o "$out/session.o"
+ar rcs "$out/libcore.a" "$out/core.o"
+ar rcs "$out/libmemory.a" "$out/memory.o"
+ar rcs "$out/libsession.a" "$out/session.o"
+g++ "${flags[@]}" "${core_inc[@]}" libs/terminal-core/tests/terminal_test.cpp "$out/libcore.a" -o "$out/core-test"
+g++ "${flags[@]}" "${core_inc[@]}" libs/terminal-core/examples/main.cpp "$out/libcore.a" -o "$out/core-example"
+g++ "${flags[@]}" "${transport_inc[@]}" libs/transport-memory/tests/memory_test.cpp "$out/libmemory.a" -o "$out/memory-test"
+g++ "${flags[@]}" "${transport_inc[@]}" libs/transport-memory/examples/main.cpp "$out/libmemory.a" -o "$out/memory-example"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" libs/session/tests/session_test.cpp "$out/libsession.a" "$out/libcore.a" -o "$out/session-test"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" libs/session/tests/session_memory_test.cpp "$out/libsession.a" "$out/libcore.a" "$out/libmemory.a" -o "$out/session-memory-test"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" libs/session/examples/main.cpp "$out/libsession.a" "$out/libcore.a" "$out/libmemory.a" -o "$out/session-example"
+app_inc=(-Iapp/application/include)
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" "${app_inc[@]}" -c app/application/src/session_application.cpp -o "$out/application.o"
+ar rcs "$out/libapplication.a" "$out/application.o"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" "${app_inc[@]}" app/application/tests/application_test.cpp "$out/libapplication.a" "$out/libsession.a" "$out/libcore.a" -o "$out/application-test"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" "${app_inc[@]}" app/application/tests/application_memory_test.cpp "$out/libapplication.a" "$out/libsession.a" "$out/libcore.a" "$out/libmemory.a" -o "$out/application-memory-test"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" "${app_inc[@]}" app/headless/main.cpp "$out/libapplication.a" "$out/libsession.a" "$out/libcore.a" "$out/libmemory.a" -o "$out/ute-headless"
+for name in core-test core-example memory-test memory-example session-test session-memory-test session-example application-test application-memory-test ute-headless; do
+ "$out/$name"
+ echo "$mode $name PASS"
+done
+expected=$'SASD Universal Terminal Emulator\nHeadless ASCII prototype'
+actual=$("$out/ute-headless")
+[[ "$actual" == "$expected" ]]
+echo "$mode headless output PASS"
+
+```
+
+| Prüfung | Status |
+|---|---|
+| Debug direkte Kompilierung/Linkung/Ausführung aller zehn Programme, einschließlich aller sieben bisherigen Programme | PASS (10/10) |
+| Release dieselben zehn Programme | PASS (10/10) |
+| Kern-/Sitzungsvorprüfung: exakte Grenzen, ungültige/überlaufgroße Dimensionen, keine Reservierung, closed-/connected-Prüfungen | PASS |
+| Anwendungs-Kontrakttest: ungültige Anfrage vor Factory (null Aufrufe), Factory nicht verfügbar/Allokationsfehler/widersprüchliche Ergebnisse, nicht inaktiver Adapter, fehlgeschlagenes Öffnen, doppelter Lebenszyklus, veraltete Tokens, korrektes Ziel, Reset und Snapshot | PASS |
+| Anwendungs-Memory-Integration: zwei unabhängige Sitzungen, fragmentierter Empfang, TX-Zuordnung/kein lokales Echo, Parserfehlerpräfix, veraltete Generation und neuer Bildschirm, unveränderlicher Snapshot | PASS |
+| Exit des Headless-Beispiels und Vergleich der zwei Inhaltszeilen, Debug und Release | PASS |
+| `nm -C /tmp/ute-app-Release/libapplication.a` gefiltert nach Memory/Qt/QWidget (keine Treffer); `ldd` von application-test und ute-headless (nur Standardlaufzeit) | PASS (direkter Link-/Quellnachweis) |
+| Englisch/deutsche explizite Anforderungs-/Test-ID-Mengen, aktualisierte lokale Links und Anker | PASS (identische Mengen; vollständige semantische Prüfung offen) |
+| Root-CMake-Konfiguration, tatsächliche CTest-Registrierung/-Ausführung, separate CMake-Targets und GUI-/Testoptionen | BLOCKED |
+| Vollständiger Checkout-Build, Remote-CI, Allokationsfehlerinjektion, Sanitizer, Fuzzing, echte parallele/asynchrone Verarbeitung, Performance, andere Plattformen | NOT TESTED |
+
+Teilnachweis für UTE-T-01/18/22/25/28/29/39/43/44/45/46 und den Headless-Aspekt von T-47. Der vertikale ASCII-/Memory-Prototyp läuft nun über die öffentliche Anwendungs-API bis zum besitzenden Bildschirm-Snapshot. Keine vollständige Phasenabnahme: CMake-/CTest-Wiederholungsprüfung und P01-/P09-Nachweisprüfung offen; nur synchrone Memory-/Testdouble-Komposition, keine GUI/VT oder echtes I/O. P05 und P08 haben eigene Umfangsgates; kein Release oder Phasenwechsel. Nächster Schritt: tatsächliche CMake-/CTest-Verifikation in einer bereits freigegebenen Umgebung nachholen, danach verbleibende Phase-0.1-Gates prüfen, bevor eine Funktionserweiterung vorgeschlagen wird.

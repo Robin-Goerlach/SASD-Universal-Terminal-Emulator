@@ -70,6 +70,11 @@ int lifecycle() {
     Probe a, duplicate, b, invalid, wrong_state;
     se::Sessions sessions;
     constexpr unsigned char command[]{'X'};
+    CHECK(sessions.checkOpen(0).error == se::Error::unknown_session);
+    CHECK(sessions.checkOpen(1, 0, 24).terminal_error == sasd::terminal::Error::invalid_dimensions);
+    CHECK(sessions.checkOpen(1).error == se::Error::none);
+    CHECK(sessions.checkOpen(1).error == se::Error::none); // no reservation
+    CHECK(sessions.getSessionSnapshot({1, 1}).result.error == se::Error::unknown_session);
     CHECK(sessions.openSession(0, std::make_unique<Fake>(invalid)).result.error == se::Error::unknown_session);
     CHECK(sessions.openSession(se::Sessions::max_sessions + 1, std::make_unique<Fake>(invalid)).result.error == se::Error::unknown_session);
     CHECK(sessions.openSession(1, nullptr).result.error == se::Error::invalid_transport);
@@ -85,6 +90,7 @@ int lifecycle() {
     CHECK(opened.result.error == se::Error::none && opened.token);
     const auto first = *opened.token;
     CHECK(first.id == 1 && first.generation != 0 && a.opens == 1);
+    CHECK(sessions.checkOpen(1).error == se::Error::invalid_state);
     CHECK(sessions.openSession(1, std::make_unique<Fake>(duplicate)).result.error == se::Error::invalid_state);
     CHECK(duplicate.opens == 0 && duplicate.destructions == 1);
     CHECK(sessions.pollReceived({1, 0}).error == se::Error::stale_generation);
@@ -105,6 +111,7 @@ int lifecycle() {
     CHECK(sessions.resetSession(first).error == se::Error::invalid_state);
     CHECK(sessions.abortSession(first).error == se::Error::invalid_state);
     CHECK(stateIs(sessions.getSessionSnapshot(first), se::State::closed));
+    CHECK(sessions.checkOpen(1).error == se::Error::none);
 
     const auto reopened = sessions.openSession(1, std::make_unique<Fake>(b));
     CHECK(reopened.token && reopened.token->generation != first.generation);

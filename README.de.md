@@ -6,7 +6,7 @@ Deutsch | [English](README.md)
 
 SASD Universal Terminal Emulator ist als modulare, plattformübergreifende Anwendung für zeichenbasierte Terminals, serielle Konsolen, die Remote-Administration und in späteren Versionen grafische X11-Sitzungen konzipiert. Das Projekt soll die einfache Bedienbarkeit eines Terminalemulators mit der Flexibilität verbinden, die Systemadministratoren, Netzwerktechniker und Forscher beim Umgang mit unterschiedlichen Computergenerationen benötigen.
 
-> **Projektstatus — Phase 0.1, Headless-Kernprototyp:** Erste ASCII-Raster-/Cursorbibliothek mit getestetem CMake-/CTest-Build. Noch keine installierbare Anwendung oder verifizierte Terminalkompatibilität. Weitere Funktionen unten bleiben Entwicklungsziele. Siehe [Build und Teilnachweis](docs/PHASE-0.1.de.md).
+> **Projektstatus — Phase 0.1, vertikaler Headless-Prototyp:** ASCII-Raster/Cursor, Memory-Transport, Sitzungsbibliothek und Headless-Anwendungsdienst mit direktem GCC-Debug-/Release-Nachweis. Frühe CMake-/CTest-Builds von Kern/Transport bestanden; die Sitzungs-/Anwendungs-CMake-/CTest-Wiederholung ist durch die aktuelle Umgebung blockiert. Keine installierbare Version oder verifizierte Terminalkompatibilität. Weitere Funktionen unten bleiben Entwicklungsziele. Siehe [Build und Teilnachweis](docs/PHASE-0.1.de.md).
 
 ### VT100-Modus — Designentwurf
 
@@ -245,7 +245,7 @@ Englisch ist die primäre Sprache für Quellcode und technische Dokumentation. D
 
 ## 13. Einstieg und Mitwirkung
 
-Noch keine installierbare Version. Die [verifizierte Headless-Buildanleitung](docs/PHASE-0.1.de.md) enthält Toolchain, API, Tests und Grenzen des Kernprototyps.
+Noch keine installierbare Version. Die [Headless-Build- und Nachweisanleitung](docs/PHASE-0.1.de.md) enthält Toolchain, API, Tests, den aktuellen CMake-/CTest-Blocker und Grenzen. Der [Anwendungsdienst](app/application/README.de.md) enthält das erste durchgängige Headless-Beispiel mit Memory-Transport.
 
 Vorschläge, reproduzierbare Fehlerberichte, Terminalspezifikationen, Kompatibilitätsnachweise und klar abgegrenzte Beiträge sind willkommen. GitHub Issues dienen für Funktionsvorschläge und Fehlermeldungen. Soweit relevant, bitte Betriebssystem, Terminalprofil, Verbindungstyp, erwartetes Verhalten, beobachtetes Verhalten und bereinigte Reproduktionsschritte angeben. Keine Passwörter, privaten Schlüssel oder vertraulichen Sitzungsprotokolle veröffentlichen.
 

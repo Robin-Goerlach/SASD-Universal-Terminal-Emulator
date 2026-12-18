@@ -51,6 +51,9 @@ public:
     Sessions(const Sessions&) = delete;
     Sessions& operator=(const Sessions&) = delete;
 
+    // Non-allocating preflight for a composition service; openSession repeats
+    // these checks. No token is reserved and no transport is touched.
+    Result checkOpen(SessionId id, std::size_t columns = 80, std::size_t rows = 24) const noexcept;
     // IDs 1..max_sessions. Consumes the supplied transport even on rejection.
     // Requires an idle adapter and a closed or previously unused slot.
     OpenResult openSession(SessionId id, std::unique_ptr<transport::Transport> adapter,

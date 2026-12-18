@@ -116,3 +116,71 @@ done
 | Generation exhaustion runtime injection, allocation fault injection, sanitizer, fuzzing, true concurrent/asynchronous event handling, performance, other platforms | NOT TESTED |
 
 These are partial UTE-T-01/18/22/25/28/29/39/43/44/46 subcases and headless boundary evidence relevant to T-45/47. Not full P06 acceptance: CMake/CTest re-verification outstanding; no policy, async callbacks, real transport, VT/ANSI/xterm compatibility or GUI. P07 next: thin headless application service and end-to-end use-case test; retain existing synchronous session contract and do not implement later phases. P01/P09 and exact wider standard revisions still open.
+
+## Fourth increment: P07 application service
+
+Baseline: `3d2c86cc53d709a741a5cfbf756f7e9ecf7c2155`. See [application API and example](../app/application/README.md). Original SASD MIT code and independently written synthetic fixtures; no foreign code/dependency. The application owns the registry and receives a trusted factory reference from the composition root. The non-allocating geometry/slot preflight is shared with the authoritative core/session creation path. Invalid requests do not invoke the factory. The application delegates existing lifecycle/generation/byte processing without duplicating rules; the headless renderer reads only a snapshot. All real transports, policy/persistence, GUI, VT/ANSI compatibility and concurrent/asynchronous calls remain outside this increment.
+
+Environment: Debian 13.7 x86-64, UID 1000, G++ 14.2.0 (14.2.0-19), GNU ar 2.44. The existing text workspace matched every text blob of the pinned parent tree, no nested agent instructions; not a full Git checkout. CMake and CTest still absent: `cmake -S . -B /tmp/ute-app-cmake -DUTE_BUILD_GUI=OFF -DBUILD_TESTING=ON` and `ctest --test-dir /tmp/ute-app-cmake --output-on-failure` each returned command not found. No packages installed, downloads or CMake minimum change. Initial new test compilation before implementation failed as expected (missing application header); afterwards the whole suite completed in both configurations.
+
+Actual commands: `bash /tmp/ute-app-verify.sh Debug` and `bash /tmp/ute-app-verify.sh Release` from the repository root, using the temporary script below (not a project build system). Compiled all sources with warnings as errors, built four static archives, linked the application contract test without Memory, ran every test/sample, and compared the two content lines of the demo output (shell command substitution omits the trailing newline).
+
+```bash
+#!/bin/bash
+set -euo pipefail
+mode="$1" # Debug or Release
+out="/tmp/ute-app-$mode"
+mkdir -p "$out"
+flags=(-std=c++20 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Werror)
+case "$mode" in
+ Debug) flags+=(-O0 -g);;
+ Release) flags+=(-O3 -DNDEBUG);;
+ *) exit 2;;
+esac
+core_inc=(-Ilibs/terminal-core/include)
+transport_inc=(-Ilibs/transport-memory/include)
+session_inc=(-Ilibs/session/include)
+g++ "${flags[@]}" "${core_inc[@]}" -c libs/terminal-core/src/terminal.cpp -o "$out/core.o"
+g++ "${flags[@]}" "${transport_inc[@]}" -c libs/transport-memory/src/memory.cpp -o "$out/memory.o"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" -c libs/session/src/sessions.cpp -o "$out/session.o"
+ar rcs "$out/libcore.a" "$out/core.o"
+ar rcs "$out/libmemory.a" "$out/memory.o"
+ar rcs "$out/libsession.a" "$out/session.o"
+g++ "${flags[@]}" "${core_inc[@]}" libs/terminal-core/tests/terminal_test.cpp "$out/libcore.a" -o "$out/core-test"
+g++ "${flags[@]}" "${core_inc[@]}" libs/terminal-core/examples/main.cpp "$out/libcore.a" -o "$out/core-example"
+g++ "${flags[@]}" "${transport_inc[@]}" libs/transport-memory/tests/memory_test.cpp "$out/libmemory.a" -o "$out/memory-test"
+g++ "${flags[@]}" "${transport_inc[@]}" libs/transport-memory/examples/main.cpp "$out/libmemory.a" -o "$out/memory-example"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" libs/session/tests/session_test.cpp "$out/libsession.a" "$out/libcore.a" -o "$out/session-test"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" libs/session/tests/session_memory_test.cpp "$out/libsession.a" "$out/libcore.a" "$out/libmemory.a" -o "$out/session-memory-test"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" libs/session/examples/main.cpp "$out/libsession.a" "$out/libcore.a" "$out/libmemory.a" -o "$out/session-example"
+app_inc=(-Iapp/application/include)
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" "${app_inc[@]}" -c app/application/src/session_application.cpp -o "$out/application.o"
+ar rcs "$out/libapplication.a" "$out/application.o"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" "${app_inc[@]}" app/application/tests/application_test.cpp "$out/libapplication.a" "$out/libsession.a" "$out/libcore.a" -o "$out/application-test"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" "${app_inc[@]}" app/application/tests/application_memory_test.cpp "$out/libapplication.a" "$out/libsession.a" "$out/libcore.a" "$out/libmemory.a" -o "$out/application-memory-test"
+g++ "${flags[@]}" "${core_inc[@]}" "${transport_inc[@]}" "${session_inc[@]}" "${app_inc[@]}" app/headless/main.cpp "$out/libapplication.a" "$out/libsession.a" "$out/libcore.a" "$out/libmemory.a" -o "$out/ute-headless"
+for name in core-test core-example memory-test memory-example session-test session-memory-test session-example application-test application-memory-test ute-headless; do
+ "$out/$name"
+ echo "$mode $name PASS"
+done
+expected=$'SASD Universal Terminal Emulator\nHeadless ASCII prototype'
+actual=$("$out/ute-headless")
+[[ "$actual" == "$expected" ]]
+echo "$mode headless output PASS"
+
+```
+
+| Check | Status |
+|---|---|
+| Debug direct compile/link/run of all ten executables, including all seven prior programs | PASS (10/10) |
+| Release same ten executables | PASS (10/10) |
+| Core/session preflight: exact bounds, invalid/overflow-sized dimensions, no reservation, closed/connected checks | PASS |
+| Application contract: invalid request before factory (zero invocations), factory unavailable/allocation/inconsistent results, non-idle adapter, failed opening, duplicate lifecycle, stale tokens, correct target, reset and snapshot | PASS |
+| Application Memory integration: two independent sessions, fragmented receive, TX routing/no local echo, failed parser prefix, stale generation and new screen, immutable snapshot | PASS |
+| Headless demo exit and two-line content comparison, Debug and Release | PASS |
+| `nm -C /tmp/ute-app-Release/libapplication.a` filtered for Memory/Qt/QWidget (no matches); `ldd` of application-test and ute-headless (standard runtime only) | PASS (direct link/source-level evidence) |
+| English/German explicit requirement/test ID sets, updated local links and anchors | PASS (matching sets; full semantic review open) |
+| Root CMake configuration, actual CTest registration/execution, independent CMake targets and GUI/test options | BLOCKED |
+| Full checkout build, remote CI, allocation fault injection, sanitizer, fuzzing, true concurrent/asynchronous handling, performance, other platforms | NOT TESTED |
+
+Partial evidence for UTE-T-01/18/22/25/28/29/39/43/44/45/46 and the headless aspect of T-47. The ASCII/Memory vertical prototype now runs through the public application API to an owning screen snapshot. No full phase acceptance: CMake/CTest re-verification and P01/P09 evidence review remain open; only synchronous Memory/test-double composition, no GUI/VT or real I/O. P05 and P08 have their own scope gates; no release or phase transition. Next: restore actual CMake/CTest verification using an already approved environment, then check the remaining Phase 0.1 gates before proposing any expanded feature work.
